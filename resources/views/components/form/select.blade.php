@@ -1,6 +1,7 @@
 @props([
     'label'=>null,
     'name',
+    'id' => null,
     'selected'=>null,
     'required'=>false,
     'placeholder' => '-- ' . __('site.select') . ' --',
@@ -10,9 +11,13 @@
     'select2' => false
 ])
 
+@php
+    $id ??= $name;
+@endphp
+
 @if($label)
     <x-form.label
-            :for="$name"
+            :for="$id"
             :required="$required">
         {{ $label }}
     </x-form.label>
@@ -20,7 +25,7 @@
 
     <select
         name="{{ $name }}"
-        id="{{ $name }}"
+        id="{{ $id }}"
         {{ $attributes->merge([
             'class' => 'form-select form-control'
                         . ($errors->has($name) ? ' is-invalid' : '')

@@ -1,6 +1,7 @@
 @props([
     'label' => null,
     'name',
+    'id' => null,
     'value' => null,
     'required' => false,
     'placeholder' => 'dd/mm/yyyy',
@@ -9,9 +10,13 @@
     'maxDate' => null,
 ])
 
+@php
+    $id ??= $name;
+@endphp
+
 @if($label)
     <x-form.label
-            :for="$name"
+            :for="$id"
             :required="$required">
         {{ $label }}
     </x-form.label>
@@ -19,7 +24,7 @@
 
 <input
         type="text"
-        id="{{ $name }}"
+        id="{{ $id }}"
         name="{{ $name }}"
         value="{{ old($name, $value) }}"
         placeholder="{{ $placeholder }}"
