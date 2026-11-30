@@ -93,9 +93,8 @@ class LeavePolicyController extends Controller
                 ->latest('effective_from')
                 ->get(),
             'leaveTypes' => LeaveType::query()
-                ->where(fn ($query) => $query
-                    ->where('is_active', true)
-                    ->orWhere('id', $leavePolicy->leave_type_id))
+                ->active()
+                ->orWhere('id', $leavePolicy->leave_type_id)
                 ->get(['id', 'name']),
             'leavePolicy' => $leavePolicy,
         ]);

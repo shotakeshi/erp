@@ -2,63 +2,74 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RejectLeaveRequest;
+use App\Models\LeaveApplication;
+use App\Models\LeaveType;
+use App\Queries\LeaveApplicationQuery;
+use App\Services\LeaveService;
+use App\Services\Shared\FormOptionService;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class LeaveApplicationController extends Controller
 {
+    private const FILTER_KEYS = [
+        'search',
+        'status',
+        'employee_id',
+        'team_id',
+        'leave_type_id',
+        'start_date',
+        'end_date',
+    ];
+
+    public function __construct(
+        protected FormOptionService     $formOptionService,
+        protected LeaveApplicationQuery $leaveApplicationQuery,
+        protected LeaveService          $leaveService,
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        //
+        return view('leave-applications.index', [
+            'leaveApplications' => $this->leaveApplicationQuery->paginate($request->only(self::FILTER_KEYS)),
+            'statusCounts' => $this->leaveApplicationQuery->statusCounts(),
+            'employees' => $this->formOptionService->employeeOptions(),
+            'teams' => $this->formOptionService->teamOptions(),
+            'leaveTypes' => LeaveType::query()->active()->orderBy('name')->get(['id', 'name']),
+            'filterLeaveTypes' => LeaveType::query()->orderBy('name')->get(),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function approve(Request $request, LeaveApplication $leaveApplication): RedirectResponse
     {
-        //
+        $this->leaveService->approve(
+            $leaveApplication,
+            $request->user()
+        );
+
+        return back()->with('success', __('site.leave_applications.approved_message'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function reject(RejectLeaveRequest $request, LeaveApplication $leaveApplication): RedirectResponse
     {
-        //
+        $this->leaveService->reject(
+            $leaveApplication,
+            $request->user(),
+            $request->validated('rejection_reason'),
+        );
+
+        return back()->with('success', __('site.leave_applications.rejected_message'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function cancel(Request $request, LeaveApplication $leaveApplication): RedirectResponse
     {
-        //
-    }
+        $this->leaveService->cancel($leaveApplication, $request->user());
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return back()->with('success', __('site.leave_applications.cancelled_message'));
     }
 }

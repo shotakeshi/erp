@@ -37,4 +37,8 @@ class LeaveType extends Model
         'is_carry_forward' => false,
         'max_carry_forward' => 0,
     ];
+    
+    public function scopeActive($query) {
+        return $query->where('is_active', true);
+    }
 }

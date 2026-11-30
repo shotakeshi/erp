@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\LeaveApplicationController;
 use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\LeaveTypeController;
 use App\Http\Controllers\PositionController;
@@ -84,6 +85,13 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('leave-types', LeaveTypeController::class)->except(['create', 'show']);
     Route::resource('leave-policies', LeavePolicyController::class)->except(['create', 'show']);
+    Route::resource('leave-applications', LeaveApplicationController::class)->only(['index']);
+    Route::patch('leave-applications/{leaveApplication}/approve', [LeaveApplicationController::class, 'approve'])
+        ->name('leave-applications.approve');
+    Route::patch('leave-applications/{leaveApplication}/reject', [LeaveApplicationController::class, 'reject'])
+        ->name('leave-applications.reject');
+    Route::patch('leave-applications/{leaveApplication}/cancel', [LeaveApplicationController::class, 'cancel'])
+        ->name('leave-applications.cancel');
 
     Route::prefix('profiles')->name('profiles.')->group(function () {
         Route::get('/change-password', [ProfileController::class, 'changePassword'])->name('change-password');

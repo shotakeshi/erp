@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\LeaveApplicationStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class LeaveApplication extends Model
+{
+    protected $fillable = [
+        'employee_id',
+        'team_id',
+        'leave_type_id',
+        'start_date',
+        'end_date',
+        'days',
+        'is_half_day',
+        'half_day_session',
+        'reason',
+        'status',
+        'rejection_reason',
+        'approved_by',
+        'cancelled_by',
+        'approved_at',
+        'cancelled_at',
+    ];
+
+    protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'days' => 'decimal:2',
+        'is_half_day' => 'boolean',
+        'status' => LeaveApplicationStatus::class,
+        'approved_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+    ];
+
+    protected $attributes = [
+        'is_half_day' => false,
+        'status' => 'pending',
+    ];
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class)->withTrashed();
+    }
+
+    public function team(): BelongsTo
+    {
+       return $this->belongsTo(Team::class)->withTrashed();
+    }
+
+    public function leaveType(): BelongsTo
+    {
+        return $this->belongsTo(LeaveType::class);
+    }
+
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'approved_by')->withTrashed();
+    }
+
+    public function canceller(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'cancelled_by')->withTrashed();
+    }
+
+    public function getDaysUntilStartAttribute(): int
+    {
+        return (int) today()->diffInDays($this->start_date->copy()->startOfDay(), false);
+    }
+
+    public function getWaitingDaysAttribute(): int
+    {
+        return (int) $this->created_at->copy()->startOfDay()->diffInDays(today());
+    }
+}
