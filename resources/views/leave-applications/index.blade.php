@@ -2,8 +2,17 @@
 @extends('layouts.master')
 
 @php
-    $applyLeaveHasErrors = $errors->hasAny(['employee_id', 'leave_type_id', 'start_date', 'end_date', 'reason']);
     $rejectHasErrors = $errors->has('rejection_reason') && old('reject_leave_application_id');
+    $applyLeaveHasErrors = old('leave_type_id') !== null
+        || $errors->hasAny([
+            'employee_id',
+            'team_id',
+            'leave_type_id',
+            'start_date', 'end_date',
+            'is_half_day',
+            'half_day_session',
+            'reason'
+        ]);
 @endphp
 
 @section('content')
@@ -26,7 +35,7 @@
                                 data-toggle="collapse"
                                 data-target="#apply-leave"
                                 aria-controls="apply-leave"
-                                aria-expanded="{{ $applyLeaveHasErrors}}"
+                                aria-expanded="{{ $applyLeaveHasErrors }}"
                             >
                                 <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('site.leave_applications.apply') }}
                             </button>
@@ -45,7 +54,7 @@
 
 
     <div id="apply-leave" @class(['collapse', 'show' => $applyLeaveHasErrors])>
-        <form class="form-horizontal form-material mb-0" method="POST">
+        <form class="form-horizontal form-material mb-0" action="{{ route('leave-applications.store') }}" method="POST">
             @csrf
             <div class="card">
                 <div class="card-header">
@@ -64,6 +73,14 @@
                             />
                         </div>
                         <div class="col-lg-4 mb-3 mb-lg-0">
+                            <x-form.select
+                                name="team_id"
+                                :label="__('site.leave_applications.team')"
+                                :options="$teams"
+                                :placeholder="__('site.leave_applications.select_team')"
+                            />
+                        </div>
+                        <div class="col-lg-4">
                             <x-form.label for="leave_type_id" :required="true">
                                 {{ __('site.leave_applications.leave_type') }}
                             </x-form.label>
@@ -76,7 +93,7 @@
                                 @foreach($leaveTypes as $leaveType)
                                     <option
                                         value="{{ $leaveType->id }}"
-                                        data-allow-half-day="{{ $leaveType->allow_half_day ? 1 : 0 }}"
+                                        data-allow-half-day="{{ (int) $leaveType->allow_half_day }}"
                                         @selected(old('leave_type_id') == $leaveType->id)
                                     >
                                         {{ $leaveType->name }}
@@ -88,15 +105,15 @@
                             </select>
                             <x-form.error name="leave_type_id" />
                         </div>
-                        <div class="col-lg-4">
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-lg-4 mb-3 mb-lg-0">
                             <x-form.datepicker
                                 name="start_date"
                                 :label="__('site.leave_applications.start_date')"
                                 required
                             />
                         </div>
-                    </div>
-                    <div class="form-group row">
                         <div class="col-lg-4 mb-3 mb-lg-0">
                             <x-form.datepicker
                                 name="end_date"
@@ -109,6 +126,7 @@
                                 {{ __('site.leave_applications.half_day_question') }}
                             </x-form.label>
                             <div class="d-flex align-items-center">
+                                <input type="hidden" name="is_half_day" value="0">
                                 <div class="custom-control custom-checkbox mr-3">
                                     <input
                                         id="is_half_day"
@@ -125,9 +143,8 @@
                                 <select
                                     id="half_day_session"
                                     name="half_day_session"
-                                    class="form-control w-auto"
+                                    @class(['form-control w-auto', 'd-none' => ! old('is_half_day')])
                                     aria-label="{{ __('site.leave_applications.half_day_session') }}"
-                                    @disabled(! old('is_half_day'))
                                 >
                                     <option value="morning" @selected(old('half_day_session') === 'morning')>
                                         {{ __('site.leave_applications.morning') }}
@@ -150,7 +167,7 @@
                     </div>
                     <div class="form-group mb-0 clearfix">
                         <button
-                            type="button"
+                            type="submit"
                             class="btn btn-primary waves-effect waves-light btn-sm px-4 mt-3 float-right mb-0 ml-2"
                         >
                             <i class="fas fa-save" aria-hidden="true"></i>
@@ -255,7 +272,6 @@
             });
 
             const $rejectModal = $('#reject-leave-modal');
-
             $rejectModal.on('show.bs.modal', function (event) {
                 const $trigger = $(event.relatedTarget);
 
@@ -275,23 +291,23 @@
             }
 
             const $leaveType = $('#leave_type_id');
-            const $halfDay = $('#is_half_day');
-            const $session = $('#half_day_session');
+            const $halfDayCheckbox = $('#is_half_day');
+            const $halfDaySession = $('#half_day_session');
 
             function syncHalfDay() {
-                const allowsHalfDay = $leaveType.find(':selected').data('allow-half-day') === 1;
+                const allowsHalfDay = $leaveType.find(':selected').data('allow-half-day');
 
-                $('#half-day-fields').toggleClass('d-none', ! allowsHalfDay);
+                $('#half-day-fields').toggleClass('d-none', !allowsHalfDay);
 
-                if (! allowsHalfDay) {
-                    $halfDay.prop('checked', false);
+                if (!allowsHalfDay) {
+                    $halfDayCheckbox.prop('checked', false);
                 }
 
-                $session.prop('disabled', ! $halfDay.is(':checked'));
+                $halfDaySession.toggleClass('d-none', ! $halfDayCheckbox.is(':checked'));
             }
 
             $leaveType.on('change', syncHalfDay);
-            $halfDay.on('change', syncHalfDay);
+            $halfDayCheckbox.on('change', syncHalfDay);
             syncHalfDay();
         });
     </script>

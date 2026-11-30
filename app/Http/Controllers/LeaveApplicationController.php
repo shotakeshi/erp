@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LeaveApplicationRequest;
 use App\Http\Requests\RejectLeaveRequest;
 use App\Models\LeaveApplication;
 use App\Models\LeaveType;
@@ -35,14 +36,25 @@ class LeaveApplicationController extends Controller
      */
     public function index(Request $request): View
     {
+
+        $leaveTypes = LeaveType::query()->get();
         return view('leave-applications.index', [
             'leaveApplications' => $this->leaveApplicationQuery->paginate($request->only(self::FILTER_KEYS)),
             'statusCounts' => $this->leaveApplicationQuery->statusCounts(),
             'employees' => $this->formOptionService->employeeOptions(),
             'teams' => $this->formOptionService->teamOptions(),
-            'leaveTypes' => LeaveType::query()->active()->orderBy('name')->get(['id', 'name']),
-            'filterLeaveTypes' => LeaveType::query()->orderBy('name')->get(),
+            'leaveTypes' => $leaveTypes->where('is_active', true),
+            'filterLeaveTypes' => $leaveTypes,
         ]);
+    }
+
+    public function store(LeaveApplicationRequest $request): RedirectResponse
+    {
+        $this->leaveService->submit($request->validated());
+
+        return redirect()
+            ->route('leave-applications.index')
+            ->with('success', __('site.leave_applications.submitted_message'));
     }
 
     public function approve(Request $request, LeaveApplication $leaveApplication): RedirectResponse

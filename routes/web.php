@@ -85,7 +85,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('leave-types', LeaveTypeController::class)->except(['create', 'show']);
     Route::resource('leave-policies', LeavePolicyController::class)->except(['create', 'show']);
-    Route::resource('leave-applications', LeaveApplicationController::class)->only(['index']);
+    Route::resource('leave-applications', LeaveApplicationController::class)->only(['index', 'store']);
     Route::patch('leave-applications/{leaveApplication}/approve', [LeaveApplicationController::class, 'approve'])
         ->name('leave-applications.approve');
     Route::patch('leave-applications/{leaveApplication}/reject', [LeaveApplicationController::class, 'reject'])

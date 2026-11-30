@@ -15,7 +15,9 @@
                     $startDate = $leaveApplication->start_date;
                     $endDate = $leaveApplication->end_date;
                     $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
-                    $isCancellable = $isPending || $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
+                    $isCancellable = $isPending
+                        || ($leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED
+                        && $leaveApplication->days_until_start > 0);
                     $processedBy = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::CANCELLED
                         ? $leaveApplication->canceller
                         : $leaveApplication->approver;
@@ -61,7 +63,7 @@
                             @if($startDate->equalTo($endDate))
                                 {{ $startDate->format('d/m/Y') }}
                             @else
-                                {{ $startDate->format($startDate->year === $endDate->year ? 'd/m' : 'd/m/Y') }}
+                                {{ $startDate->format('d/m/Y') }}
                                 – {{ $endDate->format('d/m/Y') }}
                             @endif
                             · {{ trans_choice('site.leave_applications.days_count', (float) $leaveApplication->days, ['count' => (float) $leaveApplication->days]) }}
