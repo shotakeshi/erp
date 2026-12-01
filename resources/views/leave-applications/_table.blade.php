@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table mb-0 table-centered table-hover">
+    <table class="table table-bordered mb-0 table-centered">
         <thead class="bg-light">
             <tr>
                 <th>{{ __('site.leave_applications.employee') }}</th>
@@ -33,9 +33,8 @@
                             <div class="media-body align-self-center ml-3">
                                 <p class="font-14 font-weight-bold mb-0">{{ $leaveApplication->employee->full_name }}</p>
                                 <p class="mb-0 font-12 text-muted">
-                                    {{ $leaveApplication->employee->employee_id }}
                                     @if($leaveApplication->team)
-                                        · {{ $leaveApplication->team->name }}
+                                        {{ $leaveApplication->team->name }}
                                     @endif
                                 </p>
                             </div>
@@ -58,7 +57,7 @@
                         ])
                     </td>
                     <td class="text-nowrap">
-                        <p class="mb-1">
+                        <p class="mb-1 font-weight-semibold">
                             <i class="far fa-calendar text-muted mr-1" aria-hidden="true"></i>
                             @if($startDate->equalTo($endDate))
                                 {{ $startDate->format('d/m/Y') }}
@@ -66,7 +65,7 @@
                                 {{ $startDate->format('d/m/Y') }}
                                 – {{ $endDate->format('d/m/Y') }}
                             @endif
-                            · {{ trans_choice('site.leave_applications.days_count', (float) $leaveApplication->days, ['count' => (float) $leaveApplication->days]) }}
+                            ( {{ trans_choice('site.leave_applications.days_count', (float) $leaveApplication->days, ['count' => (float) $leaveApplication->days]) }} )
                             @if($leaveApplication->is_half_day && $leaveApplication->half_day_session)
                                 · {{ __('site.leave_applications.'.$leaveApplication->half_day_session) }}
                             @endif

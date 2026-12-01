@@ -41,7 +41,7 @@ class LeaveTypeController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(LeaveType $leaveType) : View
+    public function edit(LeaveType $leaveType): View
     {
         return $this->formView($leaveType);
 

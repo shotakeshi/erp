@@ -50,7 +50,7 @@ class LeaveApplicationController extends Controller
 
     public function store(LeaveApplicationRequest $request): RedirectResponse
     {
-        $this->leaveService->submit($request->validated());
+        $this->leaveService->create($request->validated());
 
         return redirect()
             ->route('leave-applications.index')

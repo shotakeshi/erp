@@ -404,7 +404,6 @@ return [
         'approved_already_started' => 'Chỉ có thể huỷ đơn đã duyệt trước ngày bắt đầu nghỉ.',
         'not_pending' => 'Chỉ có thể xử lý đơn đang chờ duyệt.',
         'team_changed' => 'Team trên đơn khác team hiện tại của nhân viên. Không thể duyệt đơn này.',
-        'select_team' => 'Không có team',
         'submitted_message' => 'Đã gửi đơn nghỉ phép.',
         'employee_not_active' => 'Nhân viên không còn hoạt động.',
         'leave_type_not_active' => 'Loại nghỉ phép không còn hoạt động.',

@@ -1,6 +1,6 @@
 @php
     use \Illuminate\Support\Str;
-    $limit = $limit ?? 50;
+    $limit = $limit ?? 100;
     $isSplit = Str::length($text) > $limit;
 @endphp
 

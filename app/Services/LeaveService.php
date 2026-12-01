@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\DB;
 class LeaveService extends BaseService
 {
     private const HALF_DAY = 0.5;
-    public function submit(array $leave): LeaveApplication
+
+    public function create(array $leave): LeaveApplication
     {
         return DB::transaction(function () use ($leave): LeaveApplication {
             $employee = Employee::query()->active()->find($leave['employee_id']);
@@ -33,7 +34,7 @@ class LeaveService extends BaseService
 
             $halfDaySession = $leave['is_half_day'] ? $leave['half_day_session'] : null;
 
-            if ($leave['is_half_day'] && !$leaveType->allow_half_day) {
+            if ($leave['is_half_day'] && ! $leaveType->allow_half_day) {
                 $this->fail(__('site.leave_applications.half_day_not_allowed'));
             }
 
@@ -62,6 +63,10 @@ class LeaveService extends BaseService
 
             if ($leaveApplication->status != LeaveApplicationStatus::PENDING) {
                 $this->fail(__('site.leave_applications.not_pending'));
+            }
+
+            if ($leaveApplication->leaveType->deduct_from_balance) {
+                $this->deductBalance($leaveApplication, $user);
             }
 
             $leaveApplication->update([
@@ -99,12 +104,85 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.not_cancellable'));
             }
 
+            if ($leaveApplication->status === LeaveApplicationStatus::APPROVED
+                && $leaveApplication->days_until_start <= 0
+            ) {
+                $this->fail(__('site.leave_applications.approved_already_started'));
+            }
+
+            if ($leaveApplication->status == LeaveApplicationStatus::APPROVED) {
+                $this->refundBalance($leaveApplication, $user);
+            }
+
             $leaveApplication->update([
                 'status' => LeaveApplicationStatus::CANCELLED,
                 'cancelled_by' => $canceller->getKey(),
                 'cancelled_at' => now(),
             ]);
         });
+    }
+
+    private function deductBalance(LeaveApplication $leaveApplication, User $user): void
+    {
+        $balance = LeaveBalance::query()
+            ->where('employee_id', $leaveApplication->employee_id)
+            ->where('leave_type_id', $leaveApplication->leave_type_id)
+            ->first();
+
+        $days = (float) $leaveApplication->days;
+        $remaining = (float) ($balance?->remaining ?? 0);
+
+        if ($balance === null || $remaining < $days) {
+            $this->fail(__('site.leave_applications.insufficient_balance', [
+                'remaining' => $remaining,
+                'days' => $days,
+            ]));
+        }
+
+        $balance->decrement('remaining', $days);
+
+        LeaveTransaction::query()->create([
+            'employee_id' => $leaveApplication->employee_id,
+            'leave_type_id' => $leaveApplication->leave_type_id,
+            'application_id' => $leaveApplication->getKey(),
+            'transaction_type' => LeaveTransactionType::USAGE,
+            'days' => -$days,
+            'created_by' => $user->getKey(),
+        ]);
+    }
+
+    /**
+     * Reverse the usage recorded when the application was approved;
+     * applications approved without deduction have none.
+     */
+    private function refundBalance(LeaveApplication $leaveApplication, User $user): void
+    {
+        $usage = LeaveTransaction::query()
+            ->where('application_id', $leaveApplication->getKey())
+            ->where('transaction_type', LeaveTransactionType::USAGE)
+            ->first();
+
+        if ($usage === null) {
+            return;
+        }
+
+        $days = -(float) $usage->days;
+
+        LeaveBalance::query()
+            ->where('employee_id', $usage->employee_id)
+            ->where('leave_type_id', $usage->leave_type_id)
+            ->firstOrFail()
+            ->increment('remaining', $days);
+
+        LeaveTransaction::query()->create([
+            'employee_id' => $usage->employee_id,
+            'leave_type_id' => $usage->leave_type_id,
+            'application_id' => $leaveApplication->getKey(),
+            'reversal_of_id' => $usage->getKey(),
+            'transaction_type' => LeaveTransactionType::REVERSAL,
+            'days' => $days,
+            'created_by' => $user->getKey(),
+        ]);
     }
 
     private function approverFor(User $user): Employee

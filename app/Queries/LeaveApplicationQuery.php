@@ -31,7 +31,7 @@ class LeaveApplicationQuery
 
     public function statusCounts(): Collection
     {
-        return leaveApplication::query()
+        return LeaveApplication::query()
             ->toBase()
             ->selectRaw('status, count(*) as count')
             ->groupBy('status')

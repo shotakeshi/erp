@@ -48,7 +48,7 @@ class LeaveApplication extends Model
 
     public function team(): BelongsTo
     {
-       return $this->belongsTo(Team::class)->withTrashed();
+        return $this->belongsTo(Team::class)->withTrashed();
     }
 
     public function leaveType(): BelongsTo

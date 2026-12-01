@@ -52,7 +52,6 @@
         </div>
     </div>
 
-
     <div id="apply-leave" @class(['collapse', 'show' => $applyLeaveHasErrors])>
         <form class="form-horizontal form-material mb-0" action="{{ route('leave-applications.store') }}" method="POST">
             @csrf
@@ -77,7 +76,6 @@
                                 name="team_id"
                                 :label="__('site.leave_applications.team')"
                                 :options="$teams"
-                                :placeholder="__('site.leave_applications.select_team')"
                             />
                         </div>
                         <div class="col-lg-4">
