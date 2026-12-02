@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8" />
     <title>ERP | {{ __('common.account.reset_password') }}</title>
@@ -79,6 +79,7 @@
                         <div class="m-3 text-center text-muted">
                             <p class="">{{ __('common.account.remember_it') }}  <a href="{{ route('login') }}" class="text-primary ml-2">{{ __('common.account.sign_in_here') }}</a></p>
                         </div>
+                        @include('auth._language-switcher')
                     </div><!--end card-body-->
                 </div><!--end card-->
             </div><!--end auth-page-->

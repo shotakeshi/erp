@@ -3,16 +3,25 @@
     <!-- Navbar -->
     <nav class="navbar-custom">
         <ul class="list-unstyled topbar-nav float-right mb-0">
+            @php($currentLanguage = App\Enums\Language::tryFrom(app()->getLocale()))
             <li class="hidden-sm">
                 <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="javascript: void(0);" role="button"
                    aria-haspopup="false" aria-expanded="false">
-                    English <img src="{{ asset('images/flags/en.jpg') }}" class="ml-2" height="16" alt=""/> <i class="mdi mdi-chevron-down"></i>
+                    @if ($currentLanguage)
+                        {{ $currentLanguage->label() }}
+                        <img src="{{ asset('images/flags/'.$currentLanguage->value.'.jpg') }}" class="ml-2" height="16" alt=""/>
+                    @endif
+                    <i class="mdi mdi-chevron-down" aria-hidden="true"></i>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">
                     @foreach(App\Enums\Language::cases() as $language)
-                        <a class="dropdown-item" href="javascript: void(0);">
+                        <a
+                            @class(['dropdown-item', 'active' => $language === $currentLanguage])
+                            href="{{ route('language.update', $language) }}"
+                            lang="{{ $language->value }}"
+                        >
                             <span> {{ $language->label() }} </span>
-                            <img src="{{ "images/flags/" . $language->value . ".jpg" }}" alt="" class="ml-2 float-right" height="14"/>
+                            <img src="{{ asset('images/flags/'.$language->value.'.jpg') }}" alt="" class="ml-2 float-right" height="14"/>
                         </a>
                     @endforeach
                 </div>

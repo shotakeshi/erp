@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     @include('layouts.components.head')
 <body>
 @include('layouts.components.left-bar')

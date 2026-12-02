@@ -4,6 +4,8 @@ namespace App\Enums;
 
 enum Language: string
 {
+    public const LOCALE = 'locale';
+
     case VI = 'vi';
     case EN = 'en';
     case JA = 'ja';

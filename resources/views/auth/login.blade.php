@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8" />
     <title>ERP | Sign In</title>
@@ -85,6 +85,7 @@
                                 </div> <!--end form-group-->
                             </form><!--end form-->
                         </div><!--end /div-->
+                        @include('auth._language-switcher')
                     </div><!--end card-body-->
                 </div><!--end card-->
             </div><!--end auth-page-->
