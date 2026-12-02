@@ -401,7 +401,6 @@ return [
         'cancelled_message' => 'Đã huỷ đơn nghỉ phép.',
         'approver_not_employee' => 'Tài khoản của bạn chưa được liên kết với hồ sơ nhân viên.',
         'not_cancellable' => 'Chỉ có thể huỷ đơn đang chờ duyệt hoặc đã duyệt.',
-        'approved_already_started' => 'Chỉ có thể huỷ đơn đã duyệt trước ngày bắt đầu nghỉ.',
         'not_pending' => 'Chỉ có thể xử lý đơn đang chờ duyệt.',
         'team_changed' => 'Team trên đơn khác team hiện tại của nhân viên. Không thể duyệt đơn này.',
         'submitted_message' => 'Đã gửi đơn nghỉ phép.',

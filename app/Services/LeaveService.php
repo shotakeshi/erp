@@ -104,12 +104,6 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.not_cancellable'));
             }
 
-            if ($leaveApplication->status === LeaveApplicationStatus::APPROVED
-                && $leaveApplication->days_until_start <= 0
-            ) {
-                $this->fail(__('site.leave_applications.approved_already_started'));
-            }
-
             if ($leaveApplication->status == LeaveApplicationStatus::APPROVED) {
                 $this->refundBalance($leaveApplication, $user);
             }

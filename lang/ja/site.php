@@ -401,7 +401,6 @@ return [
         'cancelled_message' => '休暇申請を取り消しました。',
         'approver_not_employee' => 'アカウントが従業員プロフィールに紐づいていません。',
         'not_cancellable' => '承認待ちまたは承認済みの申請のみ取り消せます。',
-        'approved_already_started' => '承認済みの休暇は開始日より前のみ取り消せます。',
         'not_pending' => '承認待ちの申請のみ処理できます。',
         'team_changed' => '申請のチームが従業員の現在のチームと異なるため、承認できません。',
         'submitted_message' => '休暇申請を送信しました。',

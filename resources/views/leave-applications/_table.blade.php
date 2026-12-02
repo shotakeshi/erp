@@ -15,15 +15,13 @@
                     $startDate = $leaveApplication->start_date;
                     $endDate = $leaveApplication->end_date;
                     $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
-                    $isCancellable = $isPending
-                        || ($leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED
-                        && $leaveApplication->days_until_start > 0);
+                    $isCancellable = $isPending || $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
                     $processedBy = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::CANCELLED
                         ? $leaveApplication->canceller
                         : $leaveApplication->approver;
                 @endphp
                 <tr>
-                    <td>
+                    <td class="text-nowrap">
                         <div class="media">
                             <img
                                 src="{{ image_url($leaveApplication->employee->avatar) }}"
@@ -33,8 +31,10 @@
                             <div class="media-body align-self-center ml-3">
                                 <p class="font-14 font-weight-bold mb-0">{{ $leaveApplication->employee->full_name }}</p>
                                 <p class="mb-0 font-12 text-muted">
+                                    {{ $leaveApplication->employee->email }}
                                     @if($leaveApplication->team)
-                                        {{ $leaveApplication->team->name }}
+                                        <br>
+                                        Team: {{ $leaveApplication->team->name }}
                                     @endif
                                 </p>
                             </div>

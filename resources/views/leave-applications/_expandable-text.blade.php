@@ -5,8 +5,9 @@
 @endphp
 
 @if($isSplit)
-    <p class="mb-0 font-12 text-muted collapse show {{ $key }}">
-        {{ Str::limit($text, $limit) }}
+    <p class="mb-0 collapse show {{ $key }}">
+        {{ __('site.leave_applications.reason') }} :
+        <span class="mb-0 text-muted text-break">{{ Str::limit($text, $limit) }}</span>
         <button
             type="button"
             class="btn btn-link btn-sm p-0 font-12 align-baseline"
@@ -16,8 +17,9 @@
             {{ __('site.leave_applications.view_more') }}
         </button>
     </p>
-    <p class="mb-0 font-12 text-muted text-break collapse {{ $key }}">
-        {{ $text }}
+    <p class="mb-0 text-break collapse {{ $key }}">
+        {{ __('site.leave_applications.reason') }} :
+        <span class="mb-0 text-muted text-break">{{ $text }}</span>
         <button
             type="button"
             class="btn btn-link btn-sm p-0 font-12 align-baseline"
@@ -28,5 +30,8 @@
         </button>
     </p>
 @else
-    <p class="mb-0 font-12 text-muted text-break">{{ $text }}</p>
+    <p>
+        {{ __('site.leave_applications.reason') }} :
+        <span class="mb-0  text-muted text-break"> {{ $text }}</span>
+    </p>
 @endif

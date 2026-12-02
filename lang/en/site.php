@@ -401,7 +401,6 @@ return [
         'cancelled_message' => 'Leave request has been cancelled.',
         'approver_not_employee' => 'Your account is not linked to an employee profile.',
         'not_cancellable' => 'Only pending or approved leave requests can be cancelled.',
-        'approved_already_started' => 'Approved leave can only be cancelled before its start date.',
         'not_pending' => 'Only pending leave requests can be updated.',
         'team_changed' => 'The team on this request differs from the employee\'s current team. This request cannot be approved.',
         'submitted_message' => 'Leave request has been submitted.',

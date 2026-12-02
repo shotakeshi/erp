@@ -18,7 +18,7 @@ class LeaveApplicationQuery
         return $this->leaveApplicationFilter
             ->apply(LeaveApplication::query(), $filters)
             ->with([
-                'employee:id,employee_id,first_name,last_name,avatar',
+                'employee:id,employee_id,first_name,last_name,avatar,email',
                 'team:id,name',
                 'leaveType:id,name,is_paid',
                 'approver:id,first_name,last_name',
