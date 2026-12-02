@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LeaveType extends Model
 {
@@ -37,6 +38,21 @@ class LeaveType extends Model
         'is_carry_forward' => false,
         'max_carry_forward' => 0,
     ];
+
+    public function leaveApplications(): HasMany
+    {
+        return $this->hasMany(LeaveApplication::class);
+    }
+
+    public function leaveBalances(): HasMany
+    {
+        return $this->hasMany(LeaveBalance::class);
+    }
+
+    public function leaveTransactions(): HasMany
+    {
+        return $this->hasMany(LeaveTransaction::class);
+    }
 
     public function scopeActive($query)
     {

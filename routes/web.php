@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveApplicationController;
+use App\Http\Controllers\LeaveBalanceController;
 use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\LeaveTypeController;
 use App\Http\Controllers\PositionController;
@@ -92,6 +93,9 @@ Route::middleware('auth')->group(function () {
         ->name('leave-applications.reject');
     Route::patch('leave-applications/{leaveApplication}/cancel', [LeaveApplicationController::class, 'cancel'])
         ->name('leave-applications.cancel');
+    Route::resource('leave-balances', LeaveBalanceController::class)
+        ->only(['index', 'show', 'edit', 'update'])
+        ->parameters(['leave-balances' => 'employee']);
 
     Route::prefix('profiles')->name('profiles.')->group(function () {
         Route::get('/change-password', [ProfileController::class, 'changePassword'])->name('change-password');

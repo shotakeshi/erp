@@ -63,6 +63,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('leave-types.index') }}">{{ __('site.leave_types.title') }}</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('leave-policies.index') }}">{{ __('site.leave_policies.title') }}</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('leave-applications.index') }}">{{ __('site.leave_applications.title') }}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('leave-balances.index') }}">{{ __('site.leave_balances.title') }}</a></li>
 
                 </ul>
             </div><!-- end Dashboards -->
