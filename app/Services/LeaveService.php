@@ -22,12 +22,12 @@ class LeaveService extends BaseService
     public function create(array $leave): LeaveApplication
     {
         return DB::transaction(function () use ($leave): LeaveApplication {
-            $employee = Employee::query()->active()->find($leave['employee_id']);
+            $employee = Employee::active()->find($leave['employee_id']);
             if ($employee === null) {
                 $this->fail(__('site.leave_applications.employee_not_active'));
             }
 
-            $leaveType = LeaveType::query()->active()->find($leave['leave_type_id']);
+            $leaveType = LeaveType::active()->find($leave['leave_type_id']);
             if ($leaveType === null) {
                 $this->fail(__('site.leave_applications.leave_type_not_active'));
             }

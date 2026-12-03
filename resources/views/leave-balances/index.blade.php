@@ -96,7 +96,7 @@
                                         <div class="d-flex flex-column flex-xl-row align-items-start">
                                             <div class="mb-2 mb-xl-0">
                                                 <x-action-button
-                                                    :href="route('leave-balances.show', [$employee, 'leave_type_id' => $leaveType->id])"
+                                                    :href="route('leave-balances.show', $employee)"
                                                     type="info"
                                                     icon="fas fa-history"
                                                 >
@@ -104,7 +104,7 @@
                                                 </x-action-button>
                                             </div>
                                             <x-action-button
-                                                :href="route('leave-balances.edit', [$employee, 'leave_type_id' => $leaveType->id])"
+                                                :href="route('leave-balances.edit', $employee)"
                                                 type="warning"
                                                 icon="fas fa-edit"
                                             >

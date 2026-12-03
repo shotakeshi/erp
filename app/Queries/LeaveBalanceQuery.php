@@ -41,7 +41,7 @@ class LeaveBalanceQuery
         return $this->withBalanceSummary($employees, 'leave_type_id', $leaveType->getKey())
             ->when(
                 $filters['search'] ?? null,
-                fn (Builder $query, $value) => $this->employeeFilter->searchEmployeeOption($query, $value)
+                fn (Builder $query, $value) => $this->employeeFilter->searchEmployee($query, $value)
             )
             ->orderBy('employees.id')
             ->paginate(20)

@@ -144,7 +144,7 @@ class ProjectQuery
         return $project->assignments()
             ->currentAssignment()
             ->when(filled($search), fn (Builder $query) => $query->whereHas(
-                'employee', fn (Builder $employee) => $this->employeeFilter->searchEmployeeOption($employee, $search),
+                'employee', fn (Builder $employee) => $this->employeeFilter->searchEmployee($employee, $search),
             ))
             ->select([
                 'id',

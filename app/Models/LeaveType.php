@@ -38,7 +38,7 @@ class LeaveType extends Model
         'is_carry_forward' => false,
         'max_carry_forward' => 0,
     ];
-
+    
     public function leaveApplications(): HasMany
     {
         return $this->hasMany(LeaveApplication::class);

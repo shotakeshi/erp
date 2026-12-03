@@ -96,7 +96,7 @@ class EmployeeQuery
                 fn (Builder $query) => $query->whereNotIn('id', $excludedIds),
             );
         
-        return $this->employeeFilter->searchEmployeeOption($query, $search)
+        return $this->employeeFilter->searchEmployee($query, $search)
                     ->orderBy('id')
                     ->simplePaginate(20);
     }

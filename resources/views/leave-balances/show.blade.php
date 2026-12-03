@@ -16,7 +16,7 @@
     <x-page-title
         :title="$isEditing ? __('site.leave_balances.adjust') : __('site.leave_balances.history')"
         :breadcrumbs="[
-            ['title' => __('site.leave_balances.title'), 'url' => route('leave-balances.index', ['leave_type_id' => $selectedLeaveType?->id])],
+            ['title' => __('site.leave_balances.title'), 'url' => route('leave-balances.index')],
             ['title' => $employee->full_name],
         ]"
     />
@@ -41,7 +41,7 @@
                 @if(! $isEditing && $leaveTypes->isNotEmpty())
                     <div class="col-md-4 text-md-right mt-3 mt-md-0">
                         <x-action-button
-                            :href="route('leave-balances.edit', [$employee, 'leave_type_id' => $selectedLeaveType?->id])"
+                            :href="route('leave-balances.edit', $employee)"
                             type="warning"
                             icon="fas fa-edit"
                         >
@@ -73,7 +73,6 @@
                                     name="leave_type_id"
                                     :label="__('site.leave_balances.leave_type')"
                                     :options="$leaveTypes"
-                                    :selected="$selectedLeaveType?->id"
                                     required
                                 />
                             </div>
@@ -116,7 +115,7 @@
                     <div class="form-group mb-0">
                         <x-form-actions
                             :show-reset="false"
-                            :url-cancel="route('leave-balances.show', [$employee, 'leave_type_id' => $selectedLeaveType?->id])"
+                            :url-cancel="route('leave-balances.show', $employee)"
                         />
                     </div>
                 </div>

@@ -20,7 +20,7 @@ class LeaveApplicationFilter
                 $filters['search'] ?? null,
                 fn (Builder $query, $value) => $query->whereHas(
                     'employee',
-                    fn (Builder $query) => $this->employeeFilter->searchEmployeeOption($query, $value)
+                    fn (Builder $query) => $this->employeeFilter->searchEmployee($query, $value)
                 )
             )
             ->when(

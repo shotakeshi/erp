@@ -59,7 +59,6 @@ class LeaveBalanceController extends Controller
         return view('leave-balances.show', [
             'employee' => $employee,
             'leaveTypes' => $leaveTypes,
-            'selectedLeaveType' => $this->selectedLeaveType($leaveTypes, $request->query('leave_type_id')),
             'summaries' => $this->leaveBalanceQuery->summariesFor($employee),
             'transactions' => $this->leaveBalanceQuery->transactions($employee),
             'transactionTypes' => LeaveTransactionType::manualOptions(),

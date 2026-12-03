@@ -34,7 +34,7 @@ class EmployeeFilter
             );
     }
 
-    public function searchEmployeeOption(Builder $query, string $search): Builder
+    public function searchEmployee(Builder $query, string $search): Builder
     {
         foreach (preg_split('/\s+/u', trim(Str::ascii($search)), -1, PREG_SPLIT_NO_EMPTY) as $word) {
             $this->search($query, $word);

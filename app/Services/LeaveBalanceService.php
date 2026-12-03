@@ -18,11 +18,11 @@ class LeaveBalanceService extends BaseService
     public function adjust(Employee $employee, array $adjustment, User $user): LeaveTransaction
     {
         return DB::transaction(function () use ($employee, $adjustment, $user): LeaveTransaction {
-            if (! Employee::query()->active()->whereKey($employee->getKey())->exists()) {
+            if (! Employee::active()->whereKey($employee->getKey())->exists()) {
                 $this->fail(__('site.leave_balances.employee_not_active'));
             }
 
-            $leaveType = LeaveType::query()->findOrFail($adjustment['leave_type_id']);
+            $leaveType = LeaveType::findOrFail($adjustment['leave_type_id']);
             if (! $leaveType->deduct_from_balance) {
                 $this->fail(__('site.leave_balances.leave_type_not_deductible'));
             }
@@ -30,9 +30,8 @@ class LeaveBalanceService extends BaseService
             $balance = LeaveBalance::query()
                 ->where('employee_id', $employee->getKey())
                 ->where('leave_type_id', $leaveType->getKey())
-                ->lockForUpdate()
                 ->first()
-                ?? LeaveBalance::query()->create([
+                ?? LeaveBalance::create([
                     'employee_id' => $employee->getKey(),
                     'leave_type_id' => $leaveType->getKey(),
                     'remaining' => 0,
@@ -50,7 +49,7 @@ class LeaveBalanceService extends BaseService
 
             $balance->increment('remaining', $days);
 
-            return LeaveTransaction::query()->create([
+            return LeaveTransaction::create([
                 'employee_id' => $employee->getKey(),
                 'leave_type_id' => $leaveType->getKey(),
                 'transaction_type' => LeaveTransactionType::from($adjustment['transaction_type']),
