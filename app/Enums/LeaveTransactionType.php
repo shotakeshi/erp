@@ -10,13 +10,14 @@ enum LeaveTransactionType: string
     case USAGE = 'usage';
     case ADJUSTMENT = 'adjustment';
     case REVERSAL = 'reversal';
+    case SENIORITY = 'seniority';
 
     /**
      * Types that count toward the days granted to a balance.
      */
     public static function grantedTypes(): array
     {
-        return [self::GRANT, self::BONUS, self::ACCRUAL, self::ADJUSTMENT];
+        return [self::GRANT, self::BONUS, self::ACCRUAL, self::SENIORITY, self::ADJUSTMENT];
     }
 
     /**
@@ -39,7 +40,7 @@ enum LeaveTransactionType: string
     {
         return __('site.leave_balances.transaction_types.'.$this->value);
     }
-    
+
     public static function values(array $types): array
     {
         return array_map(fn (self $type) => $type->value, $types);
@@ -54,6 +55,7 @@ enum LeaveTransactionType: string
             self::USAGE => 'badge badge-soft-danger',
             self::ADJUSTMENT => 'badge badge-soft-warning',
             self::REVERSAL => 'badge badge-soft-dark',
+            self::SENIORITY => 'badge badge-soft-secondary',
         };
     }
 

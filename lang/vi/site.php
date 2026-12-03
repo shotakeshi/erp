@@ -475,6 +475,7 @@ return [
             'usage' => 'Sử dụng',
             'adjustment' => 'Điều chỉnh',
             'reversal' => 'Hoàn phép',
+            'seniority' => 'Phép thâm niên',
         ],
     ],
     'profiles' => [

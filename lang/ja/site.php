@@ -475,6 +475,7 @@ return [
             'usage' => '使用',
             'adjustment' => '調整',
             'reversal' => '取消返還',
+            'seniority' => '勤続付与',
         ],
     ],
     'profiles' => [

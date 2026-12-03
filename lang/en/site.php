@@ -475,6 +475,7 @@ return [
             'usage' => 'Usage',
             'adjustment' => 'Adjustment',
             'reversal' => 'Reversal',
+            'seniority' => 'Seniority',
         ],
     ],
     'profiles' => [
