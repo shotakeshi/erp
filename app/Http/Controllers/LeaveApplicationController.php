@@ -7,6 +7,7 @@ use App\Http\Requests\RejectLeaveRequest;
 use App\Models\LeaveApplication;
 use App\Models\LeaveType;
 use App\Queries\LeaveApplicationQuery;
+use App\Queries\LeaveBalanceQuery;
 use App\Services\LeaveService;
 use App\Services\Shared\FormOptionService;
 use Illuminate\Contracts\View\View;
@@ -26,9 +27,10 @@ class LeaveApplicationController extends Controller
     ];
 
     public function __construct(
-        protected FormOptionService     $formOptionService,
+        protected FormOptionService $formOptionService,
         protected LeaveApplicationQuery $leaveApplicationQuery,
-        protected LeaveService          $leaveService,
+        protected LeaveBalanceQuery $leaveBalanceQuery,
+        protected LeaveService $leaveService,
     ) {}
 
     /**
@@ -38,6 +40,7 @@ class LeaveApplicationController extends Controller
     {
 
         $leaveTypes = LeaveType::query()->get();
+
         return view('leave-applications.index', [
             'leaveApplications' => $this->leaveApplicationQuery->paginate($request->only(self::FILTER_KEYS)),
             'statusCounts' => $this->leaveApplicationQuery->statusCounts(),
@@ -55,6 +58,31 @@ class LeaveApplicationController extends Controller
         return redirect()
             ->route('leave-applications.index')
             ->with('success', __('site.leave_applications.submitted_message'));
+    }
+
+    public function show(LeaveApplication $leaveApplication): View
+    {
+        $leaveApplication->load([
+            'employee:id,employee_id,first_name,last_name,avatar,email,department_id,position_id',
+            'employee.department:id,name',
+            'employee.position:id,name',
+            'employee.teams:teams.id,teams.name',
+            'team:id,name',
+            'leaveType:id,name,is_paid,deduct_from_balance',
+            'approver:id,first_name,last_name',
+            'canceller:id,first_name,last_name',
+        ]);
+
+        $balanceSummary = $leaveApplication->leaveType->deduct_from_balance
+            ? $this->leaveBalanceQuery
+                ->summariesFor($leaveApplication->employee)
+                ->firstWhere('id', $leaveApplication->leave_type_id)
+            : null;
+
+        return view('leave-applications.show', [
+            'leaveApplication' => $leaveApplication,
+            'balanceSummary' => $balanceSummary,
+        ]);
     }
 
     public function approve(Request $request, LeaveApplication $leaveApplication): RedirectResponse

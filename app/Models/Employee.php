@@ -60,6 +60,11 @@ class Employee extends Model
         return $this->belongsTo(Position::class);
     }
 
+    public function reportingManager(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'reporting_manager_id');
+    }
+
     public function teamAssignments(): HasMany
     {
         return $this->hasMany(TeamAssignment::class);

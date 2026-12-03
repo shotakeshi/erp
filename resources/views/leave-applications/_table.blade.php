@@ -111,6 +111,14 @@
                         @endif
                     </td>
                     <td class="text-nowrap">
+                        <a
+                            href="{{ route('leave-applications.show', $leaveApplication) }}"
+                            class="btn btn-sm btn-outline-gray"
+                            aria-label="{{ __('common.button.view') }}"
+                            title="{{ __('common.button.view') }}"
+                        >
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </a>
                         @if($isCancellable)
                             <div class="btn-group">
                                 <button

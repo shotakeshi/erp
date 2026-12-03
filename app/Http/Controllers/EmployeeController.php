@@ -100,7 +100,11 @@ class EmployeeController extends Controller
             'reportingManager',
         ]);
 
-        return view('employees.show', compact('employee'));
+        return view('employees.show', [
+            'employee' => $employee,
+            'province' => $employee->city ? $this->locationService->province($employee->city) : null,
+            'ward' => $employee->state ? $this->locationService->ward($employee->state) : null,
+        ]);
     }
 
     public function edit(Employee $employee): View
