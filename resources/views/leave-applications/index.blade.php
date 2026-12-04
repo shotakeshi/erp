@@ -52,7 +52,12 @@
     </div>
 
     <div id="apply-leave" @class(['collapse', 'show' => $applyLeaveHasErrors])>
-        <form class="form-horizontal form-material mb-0" action="{{ route('leave-applications.store') }}" method="POST">
+        <form
+            id="apply-leave-form"
+            class="form-horizontal form-material mb-0"
+            action="{{ route('leave-applications.store') }}"
+            method="POST"
+        >
             @csrf
             <div class="card">
                 <div class="card-header">
@@ -234,6 +239,11 @@
             $leaveType.on('change', syncHalfDay);
             $halfDayCheckbox.on('change', syncHalfDay);
             syncHalfDay();
+
+            // Prevent a double submit from creating the same application twice.
+            $('#apply-leave-form').on('submit', function () {
+                $(this).find('[type="submit"]').prop('disabled', true);
+            });
         });
     </script>
 @endpush

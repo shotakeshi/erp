@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Services\LeaveBalanceService;
+use App\Services\LeaveService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
@@ -13,7 +13,7 @@ class AccrueMonthlyLeave extends Command
 
     protected $description = 'Credit leave accruals due this month according to the leave policies';
 
-    public function handle(LeaveBalanceService $leaveBalanceService): int
+    public function handle(LeaveService $leaveService): int
     {
         $period = $this->option('period') ?? now()->format('Y-m');
 
@@ -23,7 +23,7 @@ class AccrueMonthlyLeave extends Command
             return self::FAILURE;
         }
 
-        $credited = $leaveBalanceService->accrueForPeriod(
+        $credited = $leaveService->accrueForPeriod(
             CarbonImmutable::createFromFormat('!Y-m', $period),
             config('leave.excluded_emails', []),
         );

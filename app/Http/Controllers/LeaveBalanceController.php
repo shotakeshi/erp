@@ -7,7 +7,7 @@ use App\Http\Requests\LeaveBalanceRequest;
 use App\Models\Employee;
 use App\Models\LeaveType;
 use App\Queries\LeaveBalanceQuery;
-use App\Services\LeaveBalanceService;
+use App\Services\LeaveService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +17,7 @@ class LeaveBalanceController extends Controller
 {
     public function __construct(
         protected LeaveBalanceQuery $leaveBalanceQuery,
-        protected LeaveBalanceService $leaveBalanceService,
+        protected LeaveService $leaveService,
     ) {}
 
     public function index(Request $request): View
@@ -45,7 +45,7 @@ class LeaveBalanceController extends Controller
 
     public function update(LeaveBalanceRequest $request, Employee $employee): RedirectResponse
     {
-        $this->leaveBalanceService->adjust($employee, $request->validated(), $request->user());
+        $this->leaveService->adjust($employee, $request->validated(), $request->user());
 
         return redirect()
             ->route('leave-balances.edit', [$employee, 'leave_type_id' => $request->validated('leave_type_id')])

@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\LeaveType;
-use App\Services\LeaveBalanceService;
+use App\Services\LeaveService;
 use Illuminate\Console\Command;
 
 class GrantSeniorityLeave extends Command
@@ -13,7 +13,7 @@ class GrantSeniorityLeave extends Command
 
     protected $description = 'Grant the one-time seniority leave to employees past the configured years of service';
 
-    public function handle(LeaveBalanceService $leaveBalanceService): int
+    public function handle(LeaveService $leaveService): int
     {
         $year = $this->option('year') ?? (string) now()->year;
 
@@ -36,7 +36,7 @@ class GrantSeniorityLeave extends Command
             return self::FAILURE;
         }
 
-        $credited = $leaveBalanceService->grantSeniority(
+        $credited = $leaveService->grantSeniority(
             $leaveType,
             (float) config('leave.seniority.days'),
             (int) config('leave.seniority.min_years'),
