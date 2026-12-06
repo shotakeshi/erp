@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityModule;
 use App\Enums\ContractType;
 use App\Enums\Gender;
 use App\Enums\UserStatus;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -13,7 +15,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Employee extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, LogsActivity;
+
+    public const ACTIVITY_MODULE = ActivityModule::EMPLOYEE;
+    protected array $activityIgnore = ['salary'];
 
     protected $fillable = [
         'user_id', 'employee_id', 'first_name', 'last_name', 'email', 'phone',
@@ -48,6 +53,14 @@ class Employee extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Activities performed by this employee's account.
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class, 'user_id', 'user_id');
     }
 
     public function department(): BelongsTo

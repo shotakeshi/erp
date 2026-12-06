@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityModule;
 use App\Enums\LeaveAccrualFrequency;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LeavePolicy extends Model
 {
+    use LogsActivity;
+
+    public const ACTIVITY_MODULE = ActivityModule::LEAVE_POLICY;
+
     protected $fillable = [
         'leave_type_id',
         'name',

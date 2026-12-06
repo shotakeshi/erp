@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityModule;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LeaveType extends Model
 {
+    use LogsActivity;
+
+    public const ACTIVITY_MODULE = ActivityModule::LEAVE_TYPE;
+
     protected $fillable = [
         'name',
         'code',

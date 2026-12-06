@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityModule;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
 {
+    use LogsActivity;
+
+    public const ACTIVITY_MODULE = ActivityModule::DEPARTMENT;
+
     protected $fillable = ['name', 'description', 'head_id', 'parent_id', 'cost_center'];
 
     public function parent(): BelongsTo

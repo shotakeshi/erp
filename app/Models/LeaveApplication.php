@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityModule;
 use App\Enums\LeaveApplicationStatus;
+use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LeaveApplication extends Model
 {
+    use LogsActivity;
+
+    public const ACTIVITY_MODULE = ActivityModule::LEAVE_APPLICATION;
+
     protected $fillable = [
         'employee_id',
         'team_id',

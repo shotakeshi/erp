@@ -104,6 +104,10 @@ class EmployeeController extends Controller
             'employee' => $employee,
             'province' => $employee->city ? $this->locationService->province($employee->city) : null,
             'ward' => $employee->state ? $this->locationService->ward($employee->state) : null,
+            'activities' => $employee->activities()
+                ->latest()
+                ->limit(10)
+                ->get(),
         ]);
     }
 

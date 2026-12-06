@@ -122,7 +122,9 @@
                             class="tab-pane fade"
                             role="tabpanel"
                             aria-labelledby="employee-activity-tab"
-                        ></div>
+                        >
+                            @include('employees._activities', ['activities' => $activities])
+                        </div>
                     </div>
                 </div>
             </div>
