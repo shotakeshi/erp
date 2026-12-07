@@ -15,7 +15,10 @@
                     $startDate = $leaveApplication->start_date;
                     $endDate = $leaveApplication->end_date;
                     $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
-                    $isCancellable = $isPending || $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
+                    $isApproved = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
+                    $canApprove = $isPending && auth()->user()->can('approve', $leaveApplication);
+                    $canCancel = ($isPending || $isApproved) && auth()->user()->can('cancel', $leaveApplication);
+                    $reportingManager = $leaveApplication->employee->reportingManager;
                     $processedBy = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::CANCELLED
                         ? $leaveApplication->canceller
                         : $leaveApplication->approver;
@@ -92,13 +95,17 @@
                         <span class="{{ $leaveApplication->status->badgeClass() }}">
                             {{ $leaveApplication->status->label() }}
                         </span>
-                        <p class="mb-0 mt-1 font-12 text-muted">
+                        <p class="mb-0 mt-1 font-12 text-muted text-nowrap">
                             @if($isPending)
-                                @if($leaveApplication->waiting_days === 0)
-                                    {{ __('site.leave_applications.submitted_today') }}
-                                @else
-                                    {{ trans_choice('site.leave_applications.waiting_days', $leaveApplication->waiting_days, ['count' => $leaveApplication->waiting_days]) }}
-                                @endif
+{{--                                @if($leaveApplication->waiting_days === 0)--}}
+{{--                                    {{ __('site.leave_applications.submitted_today') }}--}}
+{{--                                @else--}}
+{{--                                    {{ trans_choice('site.leave_applications.waiting_days', $leaveApplication->waiting_days, ['count' => $leaveApplication->waiting_days]) }}--}}
+{{--                                @endif--}}
+{{--                                <br>--}}
+                                {{ $reportingManager
+                                    ? __('site.leave_applications.approver', ['name' => $reportingManager->full_name])
+                                    : __('site.leave_applications.no_approver') }}
                             @elseif($processedBy)
                                 {{ __('site.leave_applications.processed_by', ['name' => $processedBy->full_name]) }}
                             @endif
@@ -119,7 +126,7 @@
                         >
                             <i class="fas fa-eye" aria-hidden="true"></i>
                         </a>
-                        @if($isCancellable)
+                        @if($canApprove || $canCancel)
                             <div class="btn-group">
                                 <button
                                     type="button"
@@ -131,7 +138,7 @@
                                     {{ __('site.leave_applications.update_status') }} <i class="mdi mdi-chevron-down" aria-hidden="true"></i>
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-right">
-                                    @if($isPending)
+                                    @if($canApprove)
                                         <x-form.confirm-button
                                             :action="route('leave-applications.approve', $leaveApplication)"
                                             method="PATCH"
@@ -155,19 +162,20 @@
                                             <i class="fas fa-times text-danger" aria-hidden="true"></i>
                                             {{ __('site.leave_applications.reject') }}
                                         </button>
-                                        <div class="dropdown-divider"></div>
                                     @endif
-                                    <x-form.confirm-button
-                                        :action="route('leave-applications.cancel', $leaveApplication)"
-                                        method="PATCH"
-                                        :title="__('site.leave_applications.confirm_cancel_title')"
-                                        :text="__('site.leave_applications.confirm_cancel_text', ['name' => $leaveApplication->employee->full_name])"
-                                        :confirm-text="__('site.leave_applications.cancel_application')"
-                                        :cancel-text="__('common.button.cancel')"
-                                        :label="__('site.leave_applications.cancel_application')"
-                                        icon="fas fa-ban text-muted"
-                                        class="dropdown-item"
-                                    />
+                                    @if($canCancel)
+                                        <x-form.confirm-button
+                                            :action="route('leave-applications.cancel', $leaveApplication)"
+                                            method="PATCH"
+                                            :title="__('site.leave_applications.confirm_cancel_title')"
+                                            :text="__('site.leave_applications.confirm_cancel_text', ['name' => $leaveApplication->employee->full_name])"
+                                            :confirm-text="__('site.leave_applications.cancel_application')"
+                                            :cancel-text="__('common.button.cancel')"
+                                            :label="__('site.leave_applications.cancel_application')"
+                                            icon="fas fa-ban text-muted"
+                                            class="dropdown-item"
+                                        />
+                                    @endif
                                 </div>
                             </div>
                         @endif

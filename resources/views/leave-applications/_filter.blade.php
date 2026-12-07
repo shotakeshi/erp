@@ -10,6 +10,9 @@
     @if(request()->filled('status'))
         <input type="hidden" name="status" value="{{ request('status') }}">
     @endif
+    @if(request()->boolean('pending_my_approval'))
+        <input type="hidden" name="pending_my_approval" value="1">
+    @endif
     <div class="row">
         <div class="col-lg-4">
             <x-form.input

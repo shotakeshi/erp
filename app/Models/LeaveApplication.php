@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\ActivityModule;
 use App\Enums\LeaveApplicationStatus;
+use App\Enums\UserStatus;
 use App\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -70,6 +72,27 @@ class LeaveApplication extends Model
     public function canceller(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'cancelled_by')->withTrashed();
+    }
+
+    /**
+     * Pending applications the user may approve;
+     */
+    public function scopeAwaitingApprovalBy(Builder $query, User $user): Builder
+    {
+        $approver = $user->employee;
+
+        if ($user->status !== UserStatus::ACTIVE || $approver === null) {
+            return $query->whereKey([]);
+        }
+
+        return $query
+            ->where('status', LeaveApplicationStatus::PENDING)
+            ->when(! $user->canApproveAllLeave(), fn (Builder $query) => $query
+                ->where('employee_id', '!=', $approver->getKey())
+                ->whereHas(
+                    'employee',
+                    fn (Builder $query) => $query->where('reporting_manager_id', $approver->getKey())
+                ));
     }
 
     public function getDaysUntilStartAttribute(): int

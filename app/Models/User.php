@@ -101,6 +101,11 @@ class User extends Authenticatable
         return $this->hasOne(Employee::class);
     }
 
+    public function canApproveAllLeave(): bool
+    {
+        return in_array($this->email, config('leave.approve_all_emails'), true);
+    }
+
     protected static function booted(): void
     {
         static::creating(callback: function (User $user) {

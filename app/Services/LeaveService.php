@@ -72,6 +72,8 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.not_pending'));
             }
 
+            $this->authorizeAction($user, 'approve', $leaveApplication);
+
             if ($leaveApplication->leaveType->deduct_from_balance) {
                 $this->deductBalance($leaveApplication, $user);
             }
@@ -94,6 +96,8 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.not_pending'));
             }
 
+            $this->authorizeAction($user, 'approve', $leaveApplication);
+
             $leaveApplication->update([
                 'status' => LeaveApplicationStatus::REJECTED,
                 'approved_by' => $approver->getKey(),
@@ -112,6 +116,8 @@ class LeaveService extends BaseService
             if (! in_array($leaveApplication->status, [LeaveApplicationStatus::PENDING, LeaveApplicationStatus::APPROVED], true)) {
                 $this->fail(__('site.leave_applications.not_cancellable'));
             }
+
+            $this->authorizeAction($user, 'cancel', $leaveApplication);
 
             if ($leaveApplication->status == LeaveApplicationStatus::APPROVED) {
                 $this->refundBalance($leaveApplication, $user);
@@ -199,6 +205,13 @@ class LeaveService extends BaseService
         return LeaveApplication::query()
             ->lockForUpdate()
             ->findOrFail($leaveApplication->getKey());
+    }
+
+    private function authorizeAction(User $user, string $ability, LeaveApplication $leaveApplication): void
+    {
+        if ($user->cannot($ability, $leaveApplication)) {
+            $this->fail(__('site.leave_applications.not_authorized'));
+        }
     }
 
     private function approverFor(User $user): Employee

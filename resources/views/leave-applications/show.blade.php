@@ -7,7 +7,9 @@
     $endDate = $leaveApplication->end_date;
     $days = (float) $leaveApplication->days;
     $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
-    $isCancellable = $isPending || $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
+    $isApproved = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
+    $canApprove = $isPending && auth()->user()->can('approve', $leaveApplication);
+    $canCancel = ($isPending || $isApproved) && auth()->user()->can('cancel', $leaveApplication);
 @endphp
 
 @section('content')
@@ -134,13 +136,23 @@
                                         @endif
                                     </span>
                                 </li>
-                                <li class="d-flex">
+                                <li @class(['d-flex', 'mb-2' => $isPending])>
                                     <i class="fas fa-users fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
                                     <span>
                                         <span class="text-muted">{{ __('site.leave_applications.team') }}:</span>
                                         {{ $leaveApplication->team?->name ?? '-' }}
                                     </span>
                                 </li>
+                                @if($isPending)
+                                    <li class="d-flex">
+                                        <i class="fas fa-user-check fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
+                                        <span>
+                                            {{ $employee->reportingManager
+                                                ? __('site.leave_applications.approver', ['name' => $employee->reportingManager->full_name])
+                                                : __('site.leave_applications.no_approver') }}
+                                        </span>
+                                    </li>
+                                @endif
                             </ul>
                         </div>
                     </div>
@@ -183,32 +195,32 @@
             <div class="card">
                 <div class="card-header">{{ __('site.leave_applications.actions') }}</div>
                 <div class="card-body">
-                    @if($isCancellable)
-                        @if($isPending)
-                            <x-form.confirm-button
-                                :action="route('leave-applications.approve', $leaveApplication)"
-                                method="PATCH"
-                                :title="__('site.leave_applications.confirm_approve_title')"
-                                :text="__('site.leave_applications.confirm_approve_text', ['name' => $employee->full_name])"
-                                :confirm-text="__('site.leave_applications.approve')"
-                                :cancel-text="__('common.button.cancel')"
-                                :label="__('site.leave_applications.approve')"
-                                icon="fas fa-check"
-                                class="btn btn-outline-success btn-block mb-2"
-                            />
-                            <button
-                                type="button"
-                                class="btn btn-outline-danger btn-block mb-2"
-                                data-toggle="modal"
-                                data-target="#reject-leave-modal"
-                                data-action="{{ route('leave-applications.reject', $leaveApplication) }}"
-                                data-leave-application-id="{{ $leaveApplication->id }}"
-                                data-employee="{{ $employee->full_name }}"
-                            >
-                                <i class="fas fa-times" aria-hidden="true"></i>
-                                {{ __('site.leave_applications.reject') }}
-                            </button>
-                        @endif
+                    @if($canApprove)
+                        <x-form.confirm-button
+                            :action="route('leave-applications.approve', $leaveApplication)"
+                            method="PATCH"
+                            :title="__('site.leave_applications.confirm_approve_title')"
+                            :text="__('site.leave_applications.confirm_approve_text', ['name' => $employee->full_name])"
+                            :confirm-text="__('site.leave_applications.approve')"
+                            :cancel-text="__('common.button.cancel')"
+                            :label="__('site.leave_applications.approve')"
+                            icon="fas fa-check"
+                            class="btn btn-outline-success btn-block mb-2"
+                        />
+                        <button
+                            type="button"
+                            class="btn btn-outline-danger btn-block mb-2"
+                            data-toggle="modal"
+                            data-target="#reject-leave-modal"
+                            data-action="{{ route('leave-applications.reject', $leaveApplication) }}"
+                            data-leave-application-id="{{ $leaveApplication->id }}"
+                            data-employee="{{ $employee->full_name }}"
+                        >
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                            {{ __('site.leave_applications.reject') }}
+                        </button>
+                    @endif
+                    @if($canCancel)
                         <x-form.confirm-button
                             :action="route('leave-applications.cancel', $leaveApplication)"
                             method="PATCH"
@@ -220,8 +232,13 @@
                             icon="fas fa-ban"
                             class="btn btn-outline-gray btn-block"
                         />
-                    @else
-                        <p class="text-muted mb-0">{{ __('site.leave_applications.no_actions') }}</p>
+                    @endif
+                    @if(! $canApprove && ! $canCancel)
+                        <p class="text-muted mb-0">
+                            {{ $isPending || $isApproved
+                                ? __('site.leave_applications.not_authorized')
+                                : __('site.leave_applications.no_actions') }}
+                        </p>
                     @endif
                 </div>
             </div>

@@ -19,6 +19,7 @@ class LeaveApplicationController extends Controller
     private const FILTER_KEYS = [
         'search',
         'status',
+        'pending_my_approval',
         'employee_id',
         'team_id',
         'leave_type_id',
@@ -42,8 +43,12 @@ class LeaveApplicationController extends Controller
         $leaveTypes = LeaveType::query()->get();
 
         return view('leave-applications.index', [
-            'leaveApplications' => $this->leaveApplicationQuery->paginate($request->only(self::FILTER_KEYS)),
+            'leaveApplications' => $this->leaveApplicationQuery->paginate(
+                $request->only(self::FILTER_KEYS),
+                $request->user(),
+            ),
             'statusCounts' => $this->leaveApplicationQuery->statusCounts(),
+            'pendingMyApprovalCount' => $this->leaveApplicationQuery->awaitingApprovalCount($request->user()),
             'employees' => $this->formOptionService->employeeOptions(),
             'teams' => $this->formOptionService->teamOptions(),
             'leaveTypes' => $leaveTypes->where('is_active', true),
@@ -63,7 +68,8 @@ class LeaveApplicationController extends Controller
     public function show(LeaveApplication $leaveApplication): View
     {
         $leaveApplication->load([
-            'employee:id,employee_id,first_name,last_name,avatar,email,department_id,position_id',
+            'employee:id,employee_id,first_name,last_name,avatar,email,department_id,position_id,reporting_manager_id',
+            'employee.reportingManager' => fn ($query) => $query->active()->select(['id', 'first_name', 'last_name']),
             'employee.department:id,name',
             'employee.position:id,name',
             'employee.teams:teams.id,teams.name',

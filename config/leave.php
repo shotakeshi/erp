@@ -19,6 +19,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Approve-All Accounts
+    |--------------------------------------------------------------------------
+    |
+    | User login emails (admin, HR admin) that may approve or reject the leave
+    | applications of every employee, including their own. Each account must be
+    | linked to an employee. only User::canApproveAllLeave() reads this list.
+    |
+    */
+
+    'approve_all_emails' => [
+        'admin@erp.com',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Seniority Leave
     |--------------------------------------------------------------------------
     |

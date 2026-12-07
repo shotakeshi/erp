@@ -1,12 +1,13 @@
 @php
-    $currentStatus = request('status');
+    $isPendingMyApproval = request()->boolean('pending_my_approval');
+    $currentStatus = $isPendingMyApproval ? null : (request('status') ?? '');
     $tabs = ['' => __('site.leave_applications.all')] + \App\Enums\LeaveApplicationStatus::options();
 @endphp
 
 <ul class="nav nav-pills nav-border mb-3">
     @foreach($tabs as $value => $label)
         <li class="nav-item">
-            <a href="{{ request()->fullUrlWithQuery(['status' => $value ?: null, 'page' => null]) }}"
+            <a href="{{ request()->fullUrlWithQuery(['status' => $value ?: null, 'pending_my_approval' => null, 'page' => null]) }}"
                 @class(['nav-link', 'active' => $currentStatus === $value])
                 @if($currentStatus === $value)
                     aria-current="page"
@@ -17,4 +18,15 @@
             </a>
         </li>
     @endforeach
+    <li class="nav-item">
+        <a href="{{ request()->fullUrlWithQuery(['status' => null, 'pending_my_approval' => 1, 'page' => null]) }}"
+            @class(['nav-link', 'active' => $isPendingMyApproval])
+            @if($isPendingMyApproval)
+                aria-current="page"
+            @endif
+        >
+            {{ __('site.leave_applications.pending_my_approval') }}
+            <span class="text-muted">({{ $pendingMyApprovalCount }})</span>
+        </a>
+    </li>
 </ul>
