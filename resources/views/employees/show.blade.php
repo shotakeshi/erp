@@ -134,11 +134,11 @@
             <div class="card">
                 <div class="card-header">{{ __('site.employees.actions') }}</div>
                 <div class="card-body">
-                    <a href="{{ route('employees.edit', $employee) }}" class="btn btn-outline-gray btn-block mb-2">
+                    <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning btn-block mb-2">
                         <i class="fas fa-edit" aria-hidden="true"></i>
                         {{ __('site.employees.edit') }}
                     </a>
-                    <a href="{{ route('employees.index') }}" class="btn btn-outline-gray btn-block">
+                    <a href="{{ route('employees.index') }}" class="btn btn-sm btn-outline-gray btn-block">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i>
                         {{ __('site.employees.list') }}
                     </a>

@@ -35,13 +35,11 @@
                             </td>
                             <td>
                                 @if($transaction->application)
-                                    <p class="mb-0 font-12 text-muted text-nowrap">
-                                        {{ __('site.leave_balances.application') }}:
+                                    <a href="{{ route('leave-applications.show', $transaction->application) }}" class="mb-0 font-12 text-blue text-nowrap">
+                                        {{ __('site.leave_balances.application') }}: <br>
                                         {{ $transaction->application->start_date->format('d/m/Y') }}
-                                        @unless($transaction->application->start_date->equalTo($transaction->application->end_date))
-                                            – {{ $transaction->application->end_date->format('d/m/Y') }}
-                                        @endunless
-                                    </p>
+                                        – {{ $transaction->application->end_date->format('d/m/Y') }}
+                                    </a>
                                 @endif
                                 {{ $transaction->note ?? ($transaction->application ? '' : '-') }}
                             </td>

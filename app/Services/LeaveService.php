@@ -321,13 +321,14 @@ class LeaveService extends BaseService
     {
         $period = $periodStart->format('Y-m');
 
-        return $this->policiesToAccrueIn($periodStart)
+        return $this->policiesForAccrual($periodStart)
             ->mapWithKeys(fn (LeavePolicy $policy): array => [
-                $policy->leaveType->code => $this->accruePolicy(
+                $policy->leaveType->code => $this->processAccrual(
+                    $this->eligibleEmployees($excludedEmails),
                     $policy->leaveType,
+                    LeaveTransactionType::ACCRUAL,
                     (float) $policy->accrual_days,
                     $period,
-                    $excludedEmails,
                 ),
             ])
             ->all();
@@ -337,7 +338,7 @@ class LeaveService extends BaseService
      * The newest policy in effect on $periodStart governs each leave type; it accrues only when
      * accrual is enabled, its frequency is due this month and its leave type is active and balance-deducting.
      */
-    private function policiesToAccrueIn(CarbonInterface $periodStart): Collection
+    private function policiesForAccrual(CarbonInterface $periodStart): Collection
     {
         return LeavePolicy::query()
             ->with('leaveType')
@@ -351,7 +352,7 @@ class LeaveService extends BaseService
             ->unique('leave_type_id')
             ->filter(fn (LeavePolicy $policy): bool => $policy->is_accrual_enabled
                 && (float) $policy->accrual_days > 0
-                && $policy->accrual_frequency?->isDueIn($periodStart)
+                && $policy->accrual_frequency?->isAccrualMonth($periodStart)
                 && $policy->leaveType->is_active
                 && $policy->leaveType->deduct_from_balance);
     }
@@ -371,27 +372,12 @@ class LeaveService extends BaseService
                 fn ($query) => $query->where('transaction_type', LeaveTransactionType::SENIORITY)
             );
 
-        return $this->processLeaveAccrual(
+        return $this->processAccrual(
             $eligibleEmployees,
             $leaveType,
             LeaveTransactionType::SENIORITY,
             $days,
             (string) $year,
-        );
-    }
-
-    /**
-     * Credit one period's accrual to every eligible employee not yet credited for that period,
-     * skipping employees at the yearly cap. Returns the number of employees credited.
-     */
-    private function accruePolicy(LeaveType $leaveType, float $days, string $period, array $excludedEmails): int
-    {
-        return $this->processLeaveAccrual(
-            $this->eligibleEmployees($excludedEmails),
-            $leaveType,
-            LeaveTransactionType::ACCRUAL,
-            $days,
-            $period,
         );
     }
 
@@ -406,7 +392,11 @@ class LeaveService extends BaseService
             ->whereHas('user', fn ($query) => $query->whereNotIn('email', $excludedEmails));
     }
 
-    private function processLeaveAccrual(
+    /**
+     * Credit $days to each of the given employees not yet credited for that leave type, transaction type and period.
+     * Returns the number of employees credited.
+     */
+    private function processAccrual(
         Builder $employees,
         LeaveType $leaveType,
         LeaveTransactionType $type,

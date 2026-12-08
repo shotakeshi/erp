@@ -93,8 +93,8 @@
                                         ])
                                     </td>
                                     <td class="text-nowrap">
-                                        <div class="d-flex flex-column flex-xl-row align-items-start">
-                                            <div class="mb-2 mb-xl-0">
+                                        <div class="d-flex flex-column align-items-start">
+                                            <div class="mb-2">
                                                 <x-action-button
                                                     :href="route('leave-balances.show', $employee)"
                                                     type="info"

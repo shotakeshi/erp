@@ -18,7 +18,7 @@ enum LeaveAccrualFrequency: string
     /**
      * Calendar schedule: monthly every month, quarterly in Jan/Apr/Jul/Oct, yearly in January.
      */
-    public function isDueIn(CarbonInterface $month): bool
+    public function isAccrualMonth(CarbonInterface $month): bool
     {
         return match ($this) {
             self::MONTHLY => true,

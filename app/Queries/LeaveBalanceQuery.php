@@ -53,9 +53,7 @@ class LeaveBalanceQuery
      */
     public function summariesFor(Employee $employee): EloquentCollection
     {
-        $leaveTypes = $this->deductibleLeaveTypes()
-            ->select(['leave_types.id', 'leave_types.name', 'leave_types.code', 'leave_types.is_active']);
-
+        $leaveTypes = $this->deductibleLeaveTypes();
         return $this->withBalanceSummary($leaveTypes, 'employee_id', $employee->getKey())->get();
     }
 

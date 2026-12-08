@@ -1,11 +1,6 @@
 @php
-    $pending = (float) $summary->pending_days;
-    $rows = [
-        'total' => (float) $summary->granted_days,
-        'used' => abs((float) $summary->used_days),
-        'pending' => $pending,
-        'available' => round((float) $summary->remaining_days - $pending, 2),
-    ];
+    $remaining = (float) $summary->remaining_days;
+//    $pending = (float) $summary->pending_days;
 @endphp
 
 <p class="mb-1 font-weight-semibold">
@@ -17,16 +12,15 @@
         <span class="badge badge-soft-secondary ml-1">{{ __('site.leave_balances.not_granted') }}</span>
     @endif
 </p>
-<ul class="list-unstyled mb-0">
-    @foreach($rows as $key => $days)
-        <li class="d-flex justify-content-between text-nowrap">
-            <span class="text-muted mr-4">{{ __("site.leave_balances.{$key}") }}</span>
-            <span @class([
-                'font-weight-semibold',
-                'text-warning' => $key === 'pending' && $days > 0,
-                'text-success' => $key === 'available' && $days > 0,
-                'text-danger' => $key === 'available' && $days < 0,
-            ])>{{ $days }}</span>
-        </li>
-    @endforeach
-</ul>
+<p class="mb-0 text-muted text-nowrap">
+    <span class="font-weight-bold text-primary">{{ $remaining }}</span>
+    {{ __('site.leave_balances.remaining_of_total', ['total' => (float) $summary->granted_days]) }}
+</p>
+<p class="mb-0 text-muted text-nowrap">
+    {{ __('site.leave_balances.used') }} {{ abs((float) $summary->used_days) }}
+</p>
+{{--@if($pending > 0)--}}
+{{--    <p class="mb-0 text-warning text-nowrap">--}}
+{{--        {{ __('site.leave_balances.pending') }} {{ $pending }}--}}
+{{--    </p>--}}
+{{--@endif--}}
