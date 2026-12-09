@@ -46,7 +46,17 @@
                                 required
                             />
                         </div>
-                        <div class="col-lg-5 mt-3 mt-lg-0">
+                        <div class="col-lg-2 mt-3 mt-lg-0">
+                            <x-form.select
+                                id="filter-year"
+                                name="year"
+                                :options="$years"
+                                :selected="$year"
+                                :aria-label="__('site.leave_balances.year')"
+                                required
+                            />
+                        </div>
+                        <div class="col-lg-3 mt-3 mt-lg-0">
                             <button type="submit" class="btn btn-outline-gray mr-2">
                                 {{ __('common.button.search') }}
                             </button>
@@ -96,7 +106,7 @@
                                         <div class="d-flex flex-column align-items-start">
                                             <div class="mb-2">
                                                 <x-action-button
-                                                    :href="route('leave-balances.show', $employee)"
+                                                    :href="route('leave-balances.show', [$employee, 'year' => $year])"
                                                     type="info"
                                                     icon="fas fa-history"
                                                 >
@@ -104,7 +114,7 @@
                                                 </x-action-button>
                                             </div>
                                             <x-action-button
-                                                :href="route('leave-balances.edit', $employee)"
+                                                :href="route('leave-balances.edit', [$employee, 'year' => $year])"
                                                 type="warning"
                                                 icon="fas fa-edit"
                                             >

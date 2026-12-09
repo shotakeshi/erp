@@ -11,6 +11,7 @@ class LeaveTransaction extends Model
     protected $fillable = [
         'employee_id',
         'leave_type_id',
+        'year',
         'application_id',
         'reversal_of_id',
         'transaction_type',
@@ -21,6 +22,7 @@ class LeaveTransaction extends Model
     ];
 
     protected $casts = [
+        'year' => 'integer',
         'transaction_type' => LeaveTransactionType::class,
         'days' => 'decimal:2',
     ];

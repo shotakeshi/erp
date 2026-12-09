@@ -24,7 +24,7 @@
     <div class="card">
         <div class="card-body">
             <div class="row align-items-center">
-                <div class="col-md-8">
+                <div class="col-md-6">
                     <div class="media">
                         <img
                             src="{{ image_url($employee->avatar) }}"
@@ -38,17 +38,38 @@
                         </div>
                     </div>
                 </div>
-                @if(! $isEditing && $leaveTypes->isNotEmpty())
-                    <div class="col-md-4 text-md-right mt-3 mt-md-0">
-                        <x-action-button
-                            :href="route('leave-balances.edit', $employee)"
-                            type="warning"
-                            icon="fas fa-edit"
+                <div class="col-md-6 mt-3 mt-md-0">
+                    <div class="d-flex flex-wrap align-items-center justify-content-md-end">
+                        <form
+                            class="d-flex align-items-center mr-2"
+                            action="{{ route($isEditing ? 'leave-balances.edit' : 'leave-balances.show', $employee) }}"
+                            method="GET"
                         >
-                            {{ __('site.leave_balances.adjust') }}
-                        </x-action-button>
+                            <div class="mr-2">
+                                <x-form.select
+                                    id="filter-year"
+                                    name="year"
+                                    :options="$years"
+                                    :selected="$year"
+                                    :aria-label="__('site.leave_balances.year')"
+                                    required
+                                />
+                            </div>
+                            <button type="submit" class="btn btn-outline-gray">
+                                {{ __('common.button.filter') }}
+                            </button>
+                        </form>
+                        @if(! $isEditing && $leaveTypes->isNotEmpty())
+                            <x-action-button
+                                :href="route('leave-balances.edit', [$employee, 'year' => $year])"
+                                type="warning"
+                                icon="fas fa-edit"
+                            >
+                                {{ __('site.leave_balances.adjust') }}
+                            </x-action-button>
+                        @endif
                     </div>
-                @endif
+                </div>
             </div>
         </div>
     </div>
@@ -61,9 +82,10 @@
         >
             @csrf
             @method('PUT')
+            <input type="hidden" name="year" value="{{ $year }}">
             <div class="card">
                 <div class="card-header">
-                    {{ __('site.leave_balances.adjust_title') }}
+                    {{ __('site.leave_balances.adjust_title') }} {{ $year }}
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -115,7 +137,7 @@
                     <div class="form-group mb-0">
                         <x-form-actions
                             :show-reset="false"
-                            :url-cancel="route('leave-balances.show', $employee)"
+                            :url-cancel="route('leave-balances.show', [$employee, 'year' => $year])"
                         />
                     </div>
                 </div>

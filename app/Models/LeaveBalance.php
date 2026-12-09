@@ -10,10 +10,12 @@ class LeaveBalance extends Model
     protected $fillable = [
         'employee_id',
         'leave_type_id',
+        'year',
         'remaining',
     ];
 
     protected $casts = [
+        'year' => 'integer',
         'remaining' => 'decimal:2',
     ];
 

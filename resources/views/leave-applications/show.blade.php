@@ -245,7 +245,7 @@
 
             @if($balanceSummary)
                 <div class="card">
-                    <div class="card-header">{{ __('site.leave_balances.title') }}</div>
+                    <div class="card-header">{{ __('site.leave_balances.title') }} {{ $startDate->year }}</div>
                     <div class="card-body">
                         @include('leave-balances._summary', [
                             'summary' => $balanceSummary,

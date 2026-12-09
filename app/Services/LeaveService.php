@@ -44,6 +44,10 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.half_day_not_allowed'));
             }
 
+            if (Carbon::parse($leave['start_date'])->year !== Carbon::parse($leave['end_date'])->year) {
+                $this->fail(__('site.leave_applications.spans_multiple_years'));
+            }
+
             $workingDays = $this->countWorkingDays($leave['start_date'], $leave['end_date']);
             if ($workingDays === 0) {
                 $this->fail(__('site.leave_applications.no_working_days'));
@@ -131,11 +135,16 @@ class LeaveService extends BaseService
         });
     }
 
+    /**
+     * Leave is deducted from the balance of the year it is taken in; an application never spans two years.
+     */
     private function deductBalance(LeaveApplication $leaveApplication, User $user): void
     {
+        $year = $leaveApplication->start_date->year;
         $balance = LeaveBalance::query()
             ->where('employee_id', $leaveApplication->employee_id)
             ->where('leave_type_id', $leaveApplication->leave_type_id)
+            ->where('year', $year)
             ->lockForUpdate()
             ->first();
 
@@ -144,6 +153,7 @@ class LeaveService extends BaseService
 
         if ($balance === null || $remaining < $days) {
             $this->fail(__('site.leave_applications.insufficient_balance', [
+                'year' => $year,
                 'remaining' => $remaining,
                 'days' => $days,
             ]));
@@ -154,6 +164,7 @@ class LeaveService extends BaseService
         LeaveTransaction::query()->create([
             'employee_id' => $leaveApplication->employee_id,
             'leave_type_id' => $leaveApplication->leave_type_id,
+            'year' => $year,
             'application_id' => $leaveApplication->getKey(),
             'transaction_type' => LeaveTransactionType::USAGE,
             'days' => -$days,
@@ -181,6 +192,7 @@ class LeaveService extends BaseService
         LeaveBalance::query()
             ->where('employee_id', $usage->employee_id)
             ->where('leave_type_id', $usage->leave_type_id)
+            ->where('year', $usage->year)
             ->lockForUpdate()
             ->firstOrFail()
             ->increment('remaining', $days);
@@ -188,6 +200,7 @@ class LeaveService extends BaseService
         LeaveTransaction::query()->create([
             'employee_id' => $usage->employee_id,
             'leave_type_id' => $usage->leave_type_id,
+            'year' => $usage->year,
             'application_id' => $leaveApplication->getKey(),
             'reversal_of_id' => $usage->getKey(),
             'transaction_type' => LeaveTransactionType::REVERSAL,
@@ -254,7 +267,7 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Record a manual grant, bonus or adjustment in the ledger and apply it to the balance.
+     * Record a manual grant, bonus or adjustment in the ledger and apply it to the balance of the given year.
      */
     public function adjust(Employee $employee, array $adjustment, User $user): LeaveTransaction
     {
@@ -268,7 +281,7 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_balances.leave_type_not_deductible'));
             }
 
-            $balance = $this->lockBalance($employee->getKey(), $leaveType->getKey());
+            $balance = $this->lockBalance($employee->getKey(), $leaveType->getKey(), (int) $adjustment['year']);
 
             $days = (float) $adjustment['days'];
             $remaining = (float) $balance->remaining;
@@ -285,6 +298,7 @@ class LeaveService extends BaseService
             return LeaveTransaction::create([
                 'employee_id' => $employee->getKey(),
                 'leave_type_id' => $leaveType->getKey(),
+                'year' => $balance->year,
                 'transaction_type' => LeaveTransactionType::from($adjustment['transaction_type']),
                 'days' => $days,
                 'note' => $adjustment['note'] ?? null,
@@ -298,9 +312,9 @@ class LeaveService extends BaseService
      * change it one at a time. A missing balance is created; if another request creates it
      * first, that row is read again under the lock.
      */
-    private function lockBalance(int $employeeId, int $leaveTypeId): LeaveBalance
+    private function lockBalance(int $employeeId, int $leaveTypeId, int $year): LeaveBalance
     {
-        $keys = ['employee_id' => $employeeId, 'leave_type_id' => $leaveTypeId];
+        $keys = ['employee_id' => $employeeId, 'leave_type_id' => $leaveTypeId, 'year' => $year];
 
         $balance = LeaveBalance::query()->where($keys)->lockForUpdate()->first();
         if ($balance !== null) {
@@ -422,7 +436,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Accruals within the period's calendar year are capped at the leave type's max_days_per_year (null = unlimited).
+     * The days go to the balance of the period's calendar year. Accruals within that year
+     * are capped at the leave type's max_days_per_year (null = unlimited).
      */
     private function addLeaveToEmployee(
         int $employeeId,
@@ -431,14 +446,16 @@ class LeaveService extends BaseService
         float $days,
         string $period): bool
     {
+        $year = (int) substr($period, 0, 4);
+
         try {
-            return DB::transaction(function () use ($employeeId, $leaveType, $type, $days, $period): bool {
+            return DB::transaction(function () use ($employeeId, $leaveType, $type, $days, $period, $year): bool {
                 if ($type === LeaveTransactionType::ACCRUAL && $leaveType->max_days_per_year !== null) {
                     $accruedThisYear = (float) LeaveTransaction::query()
                         ->where('employee_id', $employeeId)
                         ->where('leave_type_id', $leaveType->getKey())
                         ->where('transaction_type', LeaveTransactionType::ACCRUAL)
-                        ->where('period', 'like', substr($period, 0, 4).'-%')
+                        ->where('year', $year)
                         ->sum('days');
 
                     $days = min($days, (float) $leaveType->max_days_per_year - $accruedThisYear);
@@ -451,6 +468,7 @@ class LeaveService extends BaseService
                 LeaveTransaction::create([
                     'employee_id' => $employeeId,
                     'leave_type_id' => $leaveType->getKey(),
+                    'year' => $year,
                     'transaction_type' => $type,
                     'days' => $days,
                     'period' => $period,
@@ -458,7 +476,7 @@ class LeaveService extends BaseService
 
                 LeaveBalance::query()
                     ->firstOrCreate(
-                        ['employee_id' => $employeeId, 'leave_type_id' => $leaveType->getKey()],
+                        ['employee_id' => $employeeId, 'leave_type_id' => $leaveType->getKey(), 'year' => $year],
                         ['remaining' => 0],
                     )
                     ->increment('remaining', $days);

@@ -6,6 +6,7 @@ use App\Enums\LeaveApplicationStatus;
 use App\Enums\LeaveTransactionType;
 use App\Filters\EmployeeFilter;
 use App\Models\Employee;
+use App\Models\LeaveBalance;
 use App\Models\LeaveType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,7 +26,25 @@ class LeaveBalanceQuery
         return $this->deductibleLeaveTypes()->get(['id', 'name', 'is_active']);
     }
 
-    public function paginate(LeaveType $leaveType, array $filters): LengthAwarePaginator
+    /**
+     * Get available years for leave balance management, including
+     * next year for advance allocation, ordered from newest to oldest.
+     *
+     * @return array<int, int>
+     */
+    public function yearOptions(): array
+    {
+        $currentYear = now()->year;
+        $firstYear = min(
+            $currentYear,
+    LeaveBalance::query()->min('year') ?? $currentYear
+        );
+        $years = range($currentYear + 1, $firstYear);
+
+        return array_combine($years, $years);
+    }
+
+    public function paginate(LeaveType $leaveType, int $year, array $filters): LengthAwarePaginator
     {
         $employees = Employee::query()
             ->active()
@@ -38,7 +57,7 @@ class LeaveBalanceQuery
                 'employees.avatar',
             ]);
 
-        return $this->withBalanceSummary($employees, 'leave_type_id', $leaveType->getKey())
+        return $this->withBalanceSummary($employees, 'leave_type_id', $leaveType->getKey(), $year)
             ->when(
                 $filters['search'] ?? null,
                 fn (Builder $query, $value) => $this->employeeFilter->searchEmployee($query, $value)
@@ -49,17 +68,19 @@ class LeaveBalanceQuery
     }
 
     /**
-     * Balance summary of the employee for every leave type that deducts from a balance.
+     * Balance summary of the employee in the given year for every leave type that deducts from a balance.
      */
-    public function summariesFor(Employee $employee): EloquentCollection
+    public function summariesFor(Employee $employee, int $year): EloquentCollection
     {
         $leaveTypes = $this->deductibleLeaveTypes();
-        return $this->withBalanceSummary($leaveTypes, 'employee_id', $employee->getKey())->get();
+
+        return $this->withBalanceSummary($leaveTypes, 'employee_id', $employee->getKey(), $year)->get();
     }
 
-    public function transactions(Employee $employee): LengthAwarePaginator
+    public function transactions(Employee $employee, int $year): LengthAwarePaginator
     {
         return $employee->leaveTransactions()
+            ->where('year', $year)
             ->with([
                 'leaveType:id,name',
                 'application:id,start_date,end_date',
@@ -78,16 +99,20 @@ class LeaveBalanceQuery
             ->orderBy('id');
     }
 
-    private function withBalanceSummary(Builder $query, string $scopeColumn, int $scopeId): Builder
+    private function withBalanceSummary(Builder $query, string $scopeColumn, int $scopeId, int $year): Builder
     {
         return $query
             ->withSum(
-                ['leaveBalances as remaining_days' => fn (Builder $query) => $query->where($scopeColumn, $scopeId)],
+                ['leaveBalances as remaining_days' => fn (Builder $query) => $query
+                    ->where($scopeColumn, $scopeId)
+                    ->where('year', $year),
+                ],
                 'remaining'
             )
             ->withSum(
                 ['leaveTransactions as granted_days' => fn (Builder $query) => $query
                     ->where($scopeColumn, $scopeId)
+                    ->where('year', $year)
                     ->whereIn('transaction_type', LeaveTransactionType::values(LeaveTransactionType::grantedTypes())),
                 ],
                 'days'
@@ -95,6 +120,7 @@ class LeaveBalanceQuery
             ->withSum(
                 ['leaveTransactions as used_days' => fn (Builder $query) => $query
                     ->where($scopeColumn, $scopeId)
+                    ->where('year', $year)
                     ->whereIn('transaction_type', LeaveTransactionType::values(LeaveTransactionType::usedTypes())),
                 ],
                 'days'
@@ -102,6 +128,7 @@ class LeaveBalanceQuery
             ->withSum(
                 ['leaveApplications as pending_days' => fn (Builder $query) => $query
                     ->where($scopeColumn, $scopeId)
+                    ->whereYear('start_date', $year)
                     ->where('status', LeaveApplicationStatus::PENDING->value),
                 ],
                 'days'

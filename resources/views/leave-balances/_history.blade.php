@@ -1,6 +1,6 @@
 <div class="card">
     <div class="card-header">
-        {{ __('site.leave_balances.history') }}
+        {{ __('site.leave_balances.history') }} {{ $year }}
     </div>
     <div class="card-body">
         <div class="table-responsive">

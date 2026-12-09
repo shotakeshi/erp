@@ -81,7 +81,7 @@ class LeaveApplicationController extends Controller
 
         $balanceSummary = $leaveApplication->leaveType->deduct_from_balance
             ? $this->leaveBalanceQuery
-                ->summariesFor($leaveApplication->employee)
+                ->summariesFor($leaveApplication->employee, $leaveApplication->start_date->year)
                 ->firstWhere('id', $leaveApplication->leave_type_id)
             : null;
 
