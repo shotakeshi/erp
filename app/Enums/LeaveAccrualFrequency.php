@@ -16,7 +16,8 @@ enum LeaveAccrualFrequency: string
     }
 
     /**
-     * Calendar schedule: monthly every month, quarterly in Jan/Apr/Jul/Oct, yearly in January.
+     * Whether accrual is due in the given month: every month for monthly,
+     * January, April, July and October for quarterly, and January for yearly.
      */
     public function isAccrualMonth(CarbonInterface $month): bool
     {

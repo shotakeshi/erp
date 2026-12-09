@@ -8,6 +8,7 @@
     'format' => 'DD/MM/YYYY',
     'minDate' => null,
     'maxDate' => null,
+    'withValidation' => true,
 ])
 
 @php
@@ -40,12 +41,14 @@
             $attributes->class([
                 'form-control',
                 'datepicker',
-                'is-invalid' => $errors->has($name),
+                'is-invalid' => $withValidation ? $errors->has($name) : false,
             ])
         }}
 >
+@if($withValidation)
+    <x-form.error :name="$name" />
+@endif
 
-<x-form.error :name="$name" />
 
 @once
     @push('scripts')

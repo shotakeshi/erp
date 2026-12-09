@@ -75,7 +75,9 @@ class LeaveApplication extends Model
     }
 
     /**
-     * Pending applications the user may approve;
+     * Pending applications the user may approve: all of them for users who can approve all leave,
+     * otherwise those of their direct reports, excluding their own.
+     * Inactive users and users without an employee record may approve none.
      */
     public function scopeAwaitingApprovalBy(Builder $query, User $user): Builder
     {

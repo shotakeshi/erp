@@ -79,7 +79,7 @@ class LeaveBalanceController extends Controller
     }
 
     /**
-     * Use the requested leave type when it has a balance, otherwise the first active one.
+     * Use the requested leave type when it is available, otherwise the first option, with active types listed first.
      */
     private function selectedLeaveType(EloquentCollection $leaveTypes, $leaveTypeId): ?LeaveType
     {

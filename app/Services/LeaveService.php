@@ -136,7 +136,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Leave is deducted from the balance of the year it is taken in; an application never spans two years.
+     * Deduct the approved days from the balance of the year the leave is taken in.
+     * Approval fails when that balance is missing or insufficient.
      */
     private function deductBalance(LeaveApplication $leaveApplication, User $user): void
     {
@@ -173,8 +174,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Reverse the usage recorded when the application was approved;
-     * applications approved without deduction have none.
+     * Restore the days deducted on approval, recorded as a reversal of the original usage.
+     * Applications approved without a deduction have nothing to refund.
      */
     private function refundBalance(LeaveApplication $leaveApplication, User $user): void
     {
@@ -267,7 +268,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Record a manual grant, bonus or adjustment in the ledger and apply it to the balance of the given year.
+     * Record a manual grant, bonus or adjustment against the employee's balance for the given year.
+     * Only active employees and balance-deducting leave types qualify, and the balance never goes negative.
      */
     public function adjust(Employee $employee, array $adjustment, User $user): LeaveTransaction
     {
@@ -281,7 +283,11 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_balances.leave_type_not_deductible'));
             }
 
-            $balance = $this->lockBalance($employee->getKey(), $leaveType->getKey(), (int) $adjustment['year']);
+            $balance = $this->lockBalance(
+                $employee->getKey(),
+                $leaveType->getKey(),
+                (int) $adjustment['year']
+            );
 
             $days = (float) $adjustment['days'];
             $remaining = (float) $balance->remaining;
@@ -308,9 +314,9 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Read the balance under a row lock so concurrent adjustments and approvals check and
-     * change it one at a time. A missing balance is created; if another request creates it
-     * first, that row is read again under the lock.
+     * Lock the balance to ensure concurrent requests update it one at a time.
+     * Create the balance if it does not exist, ensuring only one record exists
+     * for each employee, leave type, and year, even when created concurrently.
      */
     private function lockBalance(int $employeeId, int $leaveTypeId, int $year): LeaveBalance
     {
@@ -329,7 +335,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Apply every leave policy whose accrual is due in the month starting at $periodStart.
+     * Credit the accruals due in the month starting at $periodStart under the governing leave policies.
+     * Returns the number of employees credited, keyed by leave type code.
      */
     public function accrueForPeriod(CarbonInterface $periodStart, array $excludedEmails = []): array
     {
@@ -349,8 +356,9 @@ class LeaveService extends BaseService
     }
 
     /**
-     * The newest policy in effect on $periodStart governs each leave type; it accrues only when
-     * accrual is enabled, its frequency is due this month and its leave type is active and balance-deducting.
+     * The newest policy in effect on $periodStart governs each leave type.
+     * Accrual applies only to active, balance-deducting leave types with an
+     * enabled accrual policy due for the given period.
      */
     private function policiesForAccrual(CarbonInterface $periodStart): Collection
     {
@@ -372,8 +380,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Grant the one-time seniority leave on January 1st of $year to every eligible employee who has
-     * worked at least $minYears full years by that date and has never received it.
+     * Grant the one-time seniority leave for $year to eligible employees who have completed
+     * at least $minYears full years of service by January 1st and have never received it.
      * Returns the number of employees credited.
      */
     public function grantSeniority(LeaveType $leaveType, float $days, int $minYears, int $year, array $excludedEmails = []): int
@@ -396,7 +404,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Active Permanent/Contract employees whose account email is not excluded.
+     * Employees eligible for automatic leave credits: active Permanent or Contract staff
+     * whose account email is not excluded.
      */
     private function eligibleEmployees(array $excludedEmails): Builder
     {
@@ -407,8 +416,8 @@ class LeaveService extends BaseService
     }
 
     /**
-     * Credit $days to each of the given employees not yet credited for that leave type, transaction type and period.
-     * Returns the number of employees credited.
+     * Credit $days to each employee at most once per leave type, transaction type and period,
+     * so repeated runs never credit twice. Returns the number of employees credited.
      */
     private function processAccrual(
         Builder $employees,
@@ -436,8 +445,9 @@ class LeaveService extends BaseService
     }
 
     /**
-     * The days go to the balance of the period's calendar year. Accruals within that year
-     * are capped at the leave type's max_days_per_year (null = unlimited).
+     * Credit the days to the balance of the period's calendar year. Accruals within that year are
+     * capped at the leave type's max_days_per_year (null means unlimited).
+     * Returns false when nothing is credited.
      */
     private function addLeaveToEmployee(
         int $employeeId,

@@ -19,7 +19,7 @@ class LeaveBalanceQuery
     ) {}
 
     /**
-     * Only leave types that deduct from a balance have one to show.
+     * Leave types available for balance management; only balance-deducting types keep a balance.
      */
     public function leaveTypeOptions(): EloquentCollection
     {
@@ -27,8 +27,8 @@ class LeaveBalanceQuery
     }
 
     /**
-     * Get available years for leave balance management, including
-     * next year for advance allocation, ordered from newest to oldest.
+     * Years available for balance management, from next year for advance allocation
+     * back to the earliest recorded balance, newest first.
      *
      * @return array<int, int>
      */
@@ -37,7 +37,7 @@ class LeaveBalanceQuery
         $currentYear = now()->year;
         $firstYear = min(
             $currentYear,
-    LeaveBalance::query()->min('year') ?? $currentYear
+            LeaveBalance::query()->min('year') ?? $currentYear
         );
         $years = range($currentYear + 1, $firstYear);
 

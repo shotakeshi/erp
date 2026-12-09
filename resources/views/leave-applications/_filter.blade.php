@@ -82,6 +82,7 @@
                             name="start_date"
                             :label="__('site.leave_applications.start_from')"
                             :value="request('start_date')"
+                            :with-validation="false"
                             autocomplete="off"
                         />
                     </div>
@@ -91,6 +92,7 @@
                             name="end_date"
                             :label="__('site.leave_applications.end_to')"
                             :value="request('end_date')"
+                            :with-validation="false"
                             autocomplete="off"
                         />
                     </div>

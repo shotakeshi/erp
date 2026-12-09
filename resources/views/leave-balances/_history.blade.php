@@ -25,6 +25,7 @@
                                 <span class="{{ $transaction->transaction_type->badgeClass() }}">
                                     {{ $transaction->transaction_type->label() }}
                                 </span>
+                                {{ $transaction->period }}
                             </td>
                             <td @class([
                                 'text-nowrap text-right font-weight-semibold',

@@ -8,6 +8,7 @@
     'options' => [],
     'optionValue' => 'id',
     'optionLabel' => 'name',
+    'withValidation' => true,
     'select2' => false
 ])
 
@@ -56,5 +57,6 @@
         </option>
     @endforeach
 </select>
-
-<x-form.error :name="$name"/>
+@if($withValidation)
+    <x-form.error :name="$name"/>
+@endif

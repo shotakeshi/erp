@@ -40,25 +40,25 @@
                 </div>
                 <div class="col-md-6 mt-3 mt-md-0">
                     <div class="d-flex flex-wrap align-items-center justify-content-md-end">
-                        <form
-                            class="d-flex align-items-center mr-2"
-                            action="{{ route($isEditing ? 'leave-balances.edit' : 'leave-balances.show', $employee) }}"
-                            method="GET"
-                        >
-                            <div class="mr-2">
-                                <x-form.select
-                                    id="filter-year"
-                                    name="year"
-                                    :options="$years"
-                                    :selected="$year"
-                                    :aria-label="__('site.leave_balances.year')"
-                                    required
-                                />
-                            </div>
-                            <button type="submit" class="btn btn-outline-gray">
-                                {{ __('common.button.filter') }}
-                            </button>
-                        </form>
+{{--                        <form--}}
+{{--                            class="d-flex align-items-center mr-2"--}}
+{{--                            action="{{ route($isEditing ? 'leave-balances.edit' : 'leave-balances.show', $employee) }}"--}}
+{{--                            method="GET"--}}
+{{--                        >--}}
+{{--                            <div class="mr-2">--}}
+{{--                                <x-form.select--}}
+{{--                                    id="filter-year"--}}
+{{--                                    name="year"--}}
+{{--                                    :options="$years"--}}
+{{--                                    :selected="$year"--}}
+{{--                                    :aria-label="__('site.leave_balances.year')"--}}
+{{--                                    required--}}
+{{--                                />--}}
+{{--                            </div>--}}
+{{--                            <button type="submit" class="btn btn-outline-gray">--}}
+{{--                                {{ __('common.button.filter') }}--}}
+{{--                            </button>--}}
+{{--                        </form>--}}
                         @if(! $isEditing && $leaveTypes->isNotEmpty())
                             <x-action-button
                                 :href="route('leave-balances.edit', [$employee, 'year' => $year])"
