@@ -429,6 +429,12 @@ return [
         'processed_by_label' => 'Processed by',
         'cancelled_by_label' => 'Cancelled by',
         'no_actions' => 'This request has been processed. No actions are available.',
+        'chatwork' => [
+            'submitted_title' => 'New leave request awaiting approval',
+            'approved_title' => 'Leave request approved',
+            'approved_at' => 'Approved at',
+            'view' => 'View request',
+        ],
         'statuses' => [
             'pending' => 'Pending',
             'approved' => 'Approved',

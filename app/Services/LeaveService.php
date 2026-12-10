@@ -12,6 +12,9 @@ use App\Models\LeavePolicy;
 use App\Models\LeaveTransaction;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Notifications\Channels\ChatWorkChannel;
+use App\Notifications\LeaveApplicationApproved;
+use App\Notifications\LeaveApplicationSubmitted;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -20,6 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class LeaveService extends BaseService
 {
@@ -57,12 +61,19 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.overlapping_application'));
             }
 
-            return LeaveApplication::create([
+            $leaveApplication = LeaveApplication::create([
                 ...$leave,
                 'half_day_session' => $halfDaySession,
                 'days' => $leave['is_half_day'] ? self::HALF_DAY : $workingDays,
                 'status' => LeaveApplicationStatus::PENDING,
             ]);
+
+            $leaveApplication->load(['employee', 'team', 'leaveType']);
+
+            Notification::route(ChatWorkChannel::class, config('notifications.chatwork.rooms.leave'))
+                ->notify(new LeaveApplicationSubmitted($leaveApplication, $this->chatWorkRecipients($leaveApplication)));
+
+            return $leaveApplication;
         });
     }
 
@@ -87,6 +98,11 @@ class LeaveService extends BaseService
                 'approved_by' => $approver->getKey(),
                 'approved_at' => now(),
             ]);
+
+            $leaveApplication->load(['employee', 'team', 'leaveType', 'approver']);
+
+            Notification::route(ChatWorkChannel::class, config('notifications.chatwork.rooms.leave'))
+                ->notify(new LeaveApplicationApproved($leaveApplication, $this->chatWorkRecipients($leaveApplication)));
         });
     }
 
@@ -496,5 +512,31 @@ class LeaveService extends BaseService
         } catch (UniqueConstraintViolationException) {
             return false;
         }
+    }
+
+    private function chatWorkRecipients(LeaveApplication $leaveApplication): array
+    {
+        $accounts = config('notifications.chatwork.accounts');
+        $employee = $leaveApplication->employee;
+
+        $directManager = $employee->reportingManager()
+            ->active()
+            ->with(['reportingManager' => fn ($query) => $query->active()])
+            ->first();
+
+        $hr = Employee::query()
+            ->active()
+            ->whereIn('email', config('notifications.chatwork.hr_emails'))
+            ->get();
+
+        return collect([$directManager, $directManager?->reportingManager])
+            ->filter()
+            ->merge($hr)
+            ->reject(fn (Employee $recipient): bool => $recipient->is($employee))
+            ->map(fn (Employee $recipient): ?array => $accounts[strtolower($recipient->email)] ?? null)
+            ->filter()
+            ->unique('account_id')
+            ->values()
+            ->all();
     }
 }

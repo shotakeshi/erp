@@ -15,7 +15,7 @@ class ChatWorkChannel
             return;
         }
 
-        $roomId = $notification->roomId;
+        $roomId = $notifiable->routeNotificationFor(self::class, $notification);
         if (blank($roomId) || blank($config['api_token'])) {
             throw new RuntimeException('ChatWork room or API token is not configured.');
         }
@@ -34,5 +34,10 @@ class ChatWorkChannel
         if (blank($response->json('message_id'))) {
             throw new RuntimeException('ChatWork API returned an unexpected response.');
         }
+    }
+
+    public static function escape(?string $text): string
+    {
+        return str_replace(['[', ']'], ['［', '］'], (string) $text);
     }
 }

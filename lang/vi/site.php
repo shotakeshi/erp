@@ -429,6 +429,12 @@ return [
         'processed_by_label' => 'Người xử lý',
         'cancelled_by_label' => 'Người huỷ',
         'no_actions' => 'Đơn đã được xử lý, không còn thao tác khả dụng.',
+        'chatwork' => [
+            'submitted_title' => 'Đơn nghỉ phép mới chờ phê duyệt',
+            'approved_title' => 'Đơn nghỉ phép đã được phê duyệt',
+            'approved_at' => 'Thời gian phê duyệt',
+            'view' => 'Xem đơn',
+        ],
         'statuses' => [
             'pending' => 'Chờ duyệt',
             'approved' => 'Đã duyệt',

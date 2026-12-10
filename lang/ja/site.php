@@ -429,6 +429,12 @@ return [
         'processed_by_label' => '処理者',
         'cancelled_by_label' => '取消者',
         'no_actions' => 'この申請は処理済みのため、実行できる操作はありません。',
+        'chatwork' => [
+            'submitted_title' => '承認待ちの新しい休暇申請',
+            'approved_title' => '休暇申請が承認されました',
+            'approved_at' => '承認日時',
+            'view' => '申請を見る',
+        ],
         'statuses' => [
             'pending' => '承認待ち',
             'approved' => '承認済み',
