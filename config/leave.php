@@ -30,6 +30,7 @@ return [
 
     'approve_all_emails' => [
         'admin@erp.com',
+        'n_phuonganh@thk-hd.vn',
     ],
 
     /*

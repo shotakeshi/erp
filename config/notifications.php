@@ -15,9 +15,9 @@ return [
         'accounts' => [
             'h_anhhieu@thk-hd.vn' => ['account_id' => 9685160, 'name' => '[HCM] - Hà Anh Hiếu - Dev'],
             'p_vannam@thk-hd.vn' => ['account_id' => 9738174, 'name' => '[HCM] - Phạm Văn Nam - Dev'],
-            'v_tientoan@thk-hd.vn' => ['account_id' => 9685165, 'name' => 'Võ Tiến Toàn'],
+            'v_tientoan@thk-hd.vn' => ['account_id' => 9685165, 'name' => 'Võ Tiến Toàn - Dev'],
             't_hoangnam@thk-hd.vn' => ['account_id' => 9898885, 'name' => '[HCM] - Trương Hoàng Nam - Dev'],
-            'p_quocthang@thk-hd.vn' => ['account_id' => 9647195, 'name' => '[HCM] - Phạm Quốc Thắng (タン) - Dev'],
+            'p_quocthang@thk-hd.vn' => ['account_id' => 9647195, 'name' => '[HCM] - Phạm Quốc Thắng - Dev'],
             'n_vannhan@thk-hd.vn' => ['account_id' => 10059157, 'name' => '[HCM] - Nguyễn Văn Nhàn - Dev'],
             'n_phuonganh@thk-hd.vn' => ['account_id' => 9608622, 'name' => '[HCM] - Nguyen Uyen Phuong Anh (アン) - HRM'],
             'd_ngocthu@thk-hd.vn' => ['account_id' => 9634519, 'name' => '[HCM] Dang Ngoc Thu- HR'],

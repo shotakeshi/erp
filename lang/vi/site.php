@@ -381,7 +381,7 @@ return [
         'start_from' => 'Bắt đầu từ',
         'end_to' => 'Kết thúc đến',
         'actions' => 'Thao tác',
-        'team' => 'Nhóm',
+        'team' => 'Team',
         'all_teams' => 'Tất cả nhóm',
         'days_count' => ':count ngày',
         'starts_in' => 'Bắt đầu sau :count ngày',
@@ -430,9 +430,11 @@ return [
         'cancelled_by_label' => 'Người huỷ',
         'no_actions' => 'Đơn đã được xử lý, không còn thao tác khả dụng.',
         'chatwork' => [
-            'submitted_title' => 'Đơn nghỉ phép mới chờ phê duyệt',
+            'submitted_title' => 'Nhân viên xin nghỉ phép',
             'approved_title' => 'Đơn nghỉ phép đã được phê duyệt',
             'approved_at' => 'Thời gian phê duyệt',
+            'rejected_title' => 'Đơn nghỉ phép đã bị từ chối',
+            'cancelled_title' => 'Đơn nghỉ phép đã bị huỷ',
             'view' => 'Xem đơn',
         ],
         'statuses' => [

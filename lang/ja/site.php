@@ -430,9 +430,11 @@ return [
         'cancelled_by_label' => '取消者',
         'no_actions' => 'この申請は処理済みのため、実行できる操作はありません。',
         'chatwork' => [
-            'submitted_title' => '承認待ちの新しい休暇申請',
+            'submitted_title' => '休暇申請',
             'approved_title' => '休暇申請が承認されました',
             'approved_at' => '承認日時',
+            'rejected_title' => '休暇申請が却下されました',
+            'cancelled_title' => '休暇申請が取り消されました',
             'view' => '申請を見る',
         ],
         'statuses' => [

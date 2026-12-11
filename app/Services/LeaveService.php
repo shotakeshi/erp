@@ -14,6 +14,8 @@ use App\Models\LeaveType;
 use App\Models\User;
 use App\Notifications\Channels\ChatWorkChannel;
 use App\Notifications\LeaveApplicationApproved;
+use App\Notifications\LeaveApplicationCancelled;
+use App\Notifications\LeaveApplicationRejected;
 use App\Notifications\LeaveApplicationSubmitted;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -124,6 +126,11 @@ class LeaveService extends BaseService
                 'approved_at' => now(),
                 'rejection_reason' => $reason,
             ]);
+
+            $leaveApplication->load(['employee', 'team', 'leaveType', 'approver']);
+
+            Notification::route(ChatWorkChannel::class, config('notifications.chatwork.rooms.leave'))
+                ->notify(new LeaveApplicationRejected($leaveApplication, $this->chatWorkRecipients($leaveApplication)));
         });
     }
 
@@ -148,6 +155,11 @@ class LeaveService extends BaseService
                 'cancelled_by' => $canceller->getKey(),
                 'cancelled_at' => now(),
             ]);
+
+            $leaveApplication->load(['employee', 'team', 'leaveType', 'canceller']);
+
+            Notification::route(ChatWorkChannel::class, config('notifications.chatwork.rooms.leave'))
+                ->notify(new LeaveApplicationCancelled($leaveApplication, $this->chatWorkRecipients($leaveApplication)));
         });
     }
 
@@ -518,21 +530,21 @@ class LeaveService extends BaseService
     {
         $accounts = config('notifications.chatwork.accounts');
         $employee = $leaveApplication->employee;
+        $hrEmails = config('notifications.chatwork.hr_emails');
+        $isHr = in_array(strtolower($employee->email), $hrEmails);
 
-        $directManager = $employee->reportingManager()
-            ->active()
+        $directManager = $employee->reportingManager()->active()
             ->with(['reportingManager' => fn ($query) => $query->active()])
             ->first();
 
-        $hr = Employee::query()
-            ->active()
-            ->whereIn('email', config('notifications.chatwork.hr_emails'))
+        $hr = Employee::active()
+            ->whereIn('email', $hrEmails)
             ->get();
 
         return collect([$directManager, $directManager?->reportingManager])
             ->filter()
             ->merge($hr)
-            ->reject(fn (Employee $recipient): bool => $recipient->is($employee))
+            ->reject(fn (Employee $recipient): bool => ! $isHr && $recipient->is($employee))
             ->map(fn (Employee $recipient): ?array => $accounts[strtolower($recipient->email)] ?? null)
             ->filter()
             ->unique('account_id')
