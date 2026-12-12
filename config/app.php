@@ -123,4 +123,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Hidden Accounts
+    |--------------------------------------------------------------------------
+    |
+    | User login emails of system accounts whose employee record is never
+    | listed (employee lists, selection dropdowns, employee pickers) and never
+    | receives automatic leave (monthly accrual, yearly seniority leave).
+    | Only Employee::scopeVisible() reads this list.
+    |
+    */
+
+    'hidden_account_emails' => [
+        'admin@erp.com',
+    ],
+
 ];

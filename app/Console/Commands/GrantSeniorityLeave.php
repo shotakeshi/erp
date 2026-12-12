@@ -41,7 +41,6 @@ class GrantSeniorityLeave extends Command
             (float) config('leave.seniority.days'),
             (int) config('leave.seniority.min_years'),
             (int) $year,
-            config('leave.excluded_emails', []),
         );
 
         $this->info("{$leaveType->code}: granted seniority leave to {$credited} employee(s) for {$year}.");

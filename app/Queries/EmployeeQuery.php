@@ -21,6 +21,7 @@ class EmployeeQuery
     {
         $query = Employee::query()
             ->active()
+            ->visible()
             ->select([
                 'employees.id',
                 'employees.employee_id',
@@ -82,7 +83,7 @@ class EmployeeQuery
         string $search,
         array $excludedIds = [],
     ): Paginator {
-        $query = Employee::query()->active()
+        $query = Employee::query()->active()->visible()
             ->select(['id', 'first_name', 'last_name', 'avatar', 'position_id'])
             ->with('position:id,name')
             ->when($assignableId !== null, fn (Builder $query) => $query->whereDoesntHave(
@@ -105,6 +106,7 @@ class EmployeeQuery
     {
         return Employee::query()
             ->active()
+            ->visible()
             ->select(['id', 'first_name', 'last_name', 'avatar', 'position_id'])
             ->with('position:id,name')
             ->whereIn('id', $employeeIds)
@@ -149,7 +151,7 @@ class EmployeeQuery
     private function paginateEmployees(Builder $query, array $filters): LengthAwarePaginator
     {
         return $this->employeeFilter
-            ->apply($query, $filters)
+            ->apply($query->visible(), $filters)
             ->with([
                 'user',
                 'department',

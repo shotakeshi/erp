@@ -4,21 +4,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Excluded Accounts
-    |--------------------------------------------------------------------------
-    |
-    | User login emails that never receive automatic leave: neither the
-    | monthly policy accrual nor the yearly seniority leave. Only active
-    | Permanent or Contract employees receive automatic leave.
-    |
-    */
-
-    'excluded_emails' => [
-        'admin@erp.com',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Approve-All Accounts
     |--------------------------------------------------------------------------
     |

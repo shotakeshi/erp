@@ -118,4 +118,14 @@ class Employee extends Model
             $query->where('status', UserStatus::ACTIVE);
         });
     }
+
+    /**
+     * Exclude employees linked to a hidden system account
+     */
+    public function scopeVisible($query)
+    {
+        return $query->whereDoesntHave('user', function ($query) {
+            $query->whereIn('email', config('app.hidden_account_emails', []));
+        });
+    }
 }

@@ -25,7 +25,6 @@ class AccrueMonthlyLeave extends Command
 
         $credited = $leaveService->accrueForPeriod(
             CarbonImmutable::createFromFormat('!Y-m', $period),
-            config('leave.excluded_emails', []),
         );
 
         if ($credited === []) {

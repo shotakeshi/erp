@@ -48,6 +48,7 @@ class LeaveBalanceQuery
     {
         $employees = Employee::query()
             ->active()
+            ->visible()
             ->select([
                 'employees.id',
                 'employees.employee_id',

@@ -371,14 +371,14 @@ class LeaveService extends BaseService
      * Credit the accruals due in the month starting at $periodStart under the governing leave policies.
      * Returns the number of employees credited, keyed by leave type code.
      */
-    public function accrueForPeriod(CarbonInterface $periodStart, array $excludedEmails = []): array
+    public function accrueForPeriod(CarbonInterface $periodStart): array
     {
         $period = $periodStart->format('Y-m');
 
         return $this->policiesForAccrual($periodStart)
             ->mapWithKeys(fn (LeavePolicy $policy): array => [
                 $policy->leaveType->code => $this->processAccrual(
-                    $this->eligibleEmployees($excludedEmails),
+                    $this->eligibleEmployees(),
                     $policy->leaveType,
                     LeaveTransactionType::ACCRUAL,
                     (float) $policy->accrual_days,
@@ -417,10 +417,10 @@ class LeaveService extends BaseService
      * at least $minYears full years of service by January 1st and have never received it.
      * Returns the number of employees credited.
      */
-    public function grantSeniority(LeaveType $leaveType, float $days, int $minYears, int $year, array $excludedEmails = []): int
+    public function grantSeniority(LeaveType $leaveType, float $days, int $minYears, int $year): int
     {
         $yearStart = CarbonImmutable::create($year);
-        $eligibleEmployees = $this->eligibleEmployees($excludedEmails)
+        $eligibleEmployees = $this->eligibleEmployees()
             ->whereDate('date_of_joining', '<=', $yearStart->subYears($minYears))
             ->whereDoesntHave(
                 'leaveTransactions',
@@ -438,14 +438,14 @@ class LeaveService extends BaseService
 
     /**
      * Employees eligible for automatic leave credits: active Permanent or Contract staff
-     * whose account email is not excluded.
+     * whose account is not hidden (config app.hidden_account_emails).
      */
-    private function eligibleEmployees(array $excludedEmails): Builder
+    private function eligibleEmployees(): Builder
     {
         return Employee::query()
             ->active()
-            ->whereIn('contract_type', [ContractType::PERMANENT, ContractType::CONTRACT])
-            ->whereHas('user', fn ($query) => $query->whereNotIn('email', $excludedEmails));
+            ->visible()
+            ->whereIn('contract_type', [ContractType::PERMANENT, ContractType::CONTRACT]);
     }
 
     /**
