@@ -51,6 +51,7 @@ class LeaveApplicationController extends Controller
             'pendingMyApprovalCount' => $this->leaveApplicationQuery->awaitingApprovalCount($request->user()),
             'employees' => $this->formOptionService->employeeOptions(),
             'teams' => $this->formOptionService->teamOptions(),
+            'teamOptionsByEmployee' => $this->formOptionService->TeamOptionsByEmployee(),
             'leaveTypes' => $leaveTypes->where('is_active', true),
             'filterLeaveTypes' => $leaveTypes,
         ]);

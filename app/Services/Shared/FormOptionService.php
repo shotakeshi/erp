@@ -84,6 +84,11 @@ class FormOptionService
         return $this->positionQuery->forSelect();
     }
 
+    public function TeamOptionsByEmployee(): array
+    {
+        return $this->teamQuery->TeamOptionsByEmployee();
+    }
+
     public function roleTeamAssignmentOptions()
     {
         return $this->teamQuery->forSelectRoles();

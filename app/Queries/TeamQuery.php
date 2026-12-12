@@ -49,6 +49,21 @@ class TeamQuery
             ->get();
     }
 
+    /**
+     * Ids of the teams each employee currently belongs to, keyed by employee id.
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function TeamOptionsByEmployee(): array
+    {
+        return TeamAssignment::query()
+            ->currentAssignment()
+            ->get(['employee_id', 'team_id'])
+            ->groupBy('employee_id')
+            ->map(fn (Collection $assignments): array => $assignments->pluck('team_id')->all())
+            ->all();
+    }
+
     private function paginateTeams(
         Builder $query,
         array $filters,

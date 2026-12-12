@@ -14,6 +14,14 @@ class LeaveApplicationApproved extends Notification implements ShouldQueueAfterC
     use FormatsLeavePeriod;
     use Queueable;
 
+    /** Bounded retries; each attempt must finish well before queue.retry_after (90s). */
+    public int $tries = 3;
+
+    public int $timeout = 30;
+
+    /** Seconds to wait before the 2nd and 3rd attempt. */
+    public int $backoff = 30;
+
     public $locale = 'vi';
 
     /**

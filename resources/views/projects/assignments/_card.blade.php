@@ -82,12 +82,12 @@
                     @endif
 
                     <div class="font-12 text-muted text-nowrap mb-2">
-                        <span class="mr-2" title="{{ $employee->email }}">
+                        <div class="mr-2" title="{{ $employee->email }}">
                             <i class="fas fa-envelope text-info mr-2" aria-hidden="true"></i>{{ $employee->email }}
-                        </span>
-                        <span class="text-truncate">
+                        </div>
+                        <div class="text-truncate">
                             <i class="fas fa-phone text-info mr-2" aria-hidden="true"></i>{{ format_phone($employee->phone) ?: '-' }}
-                        </span>
+                        </div>
                     </div>
                 </div>
             </div>

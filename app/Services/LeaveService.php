@@ -39,6 +39,10 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.employee_not_active'));
             }
 
+            if (! $employee->teams()->whereKey($leave['team_id'])->exists()) {
+                $this->fail(__('site.leave_applications.team_not_current'));
+            }
+
             $leaveType = LeaveType::active()->find($leave['leave_type_id']);
             if ($leaveType === null) {
                 $this->fail(__('site.leave_applications.leave_type_not_active'));

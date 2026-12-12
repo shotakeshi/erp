@@ -67,6 +67,7 @@
                     <div class="form-group row">
                         <div class="col-lg-4 mb-3 mb-lg-0">
                             <x-form.select
+                                id="form-employee-id"
                                 name="employee_id"
                                 :label="__('site.leave_applications.employee')"
                                 :options="$employees"
@@ -78,8 +79,10 @@
                         <div class="col-lg-4 mb-3 mb-lg-0">
                             <x-form.select
                                 name="team_id"
+                                data-placeholder="-- {{ __('site.select') }} --"
                                 :label="__('site.leave_applications.team')"
                                 :options="$teams"
+                                required
                             />
                         </div>
                         <div class="col-lg-4">
@@ -212,6 +215,7 @@
     <script src="{{ asset('plugins/daterangepicker/daterangepicker.js') }}"></script>
     <script src="{{ asset('plugins/select2/select2.min.js') }}"></script>
     <script src="{{ asset('plugins/sweet-alert2/sweetalert2.min.js') }}"></script>
+    <script type="application/json" data-team-options-by-employee>@json($teamOptionsByEmployee)</script>
     <script>
         $(function () {
             $('#filter-employee-id').select2({
@@ -219,6 +223,41 @@
                 allowClear: true,
                 placeholder: $('#filter-employee-id').data('placeholder'),
             });
+
+            $('#form-employee-id').select2({
+                width: '100%',
+                allowClear: true,
+            });
+
+            const teamOptionsByEmployee = JSON.parse($('[data-team-options-by-employee]').text());
+            const $employee = $('#form-employee-id');
+            const $team = $('#team_id');
+            const $teamOptions = $team.children('option').clone();
+
+            // Offer only the teams the selected employee currently belongs to.
+            function syncTeams() {
+                const teamIds = (teamOptionsByEmployee[$employee.val()] || []).map(String);
+                const $options = $teamOptions.filter(function () {
+                    return teamIds.includes(this.value);
+                }).clone();
+                const optionValues = $options.map(function () {
+                    return this.value;
+                }).get();
+                const selectedTeamId = $team.val();
+
+                $team.empty()
+                    .append(new Option($team.data('placeholder'), ''))
+                    .append($options);
+
+                if (optionValues.includes(selectedTeamId)) {
+                    $team.val(selectedTeamId);
+                } else {
+                    $team.val(optionValues.length === 1 ? optionValues[0] : '');
+                }
+            }
+
+            $employee.on('change', syncTeams);
+            syncTeams();
 
             const $leaveType = $('#leave_type_id');
             const $halfDayCheckbox = $('#is_half_day');

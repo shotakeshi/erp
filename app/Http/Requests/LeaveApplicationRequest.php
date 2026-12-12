@@ -19,7 +19,7 @@ class LeaveApplicationRequest extends FormRequest
     {
         return [
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
-            'team_id' => ['nullable', 'integer', 'exists:teams,id'],
+            'team_id' => ['required', 'integer', 'exists:teams,id'],
             'leave_type_id' => ['required', 'integer', 'exists:leave_types,id'],
             'start_date' => ['required', 'date_format:d/m/Y'],
             'end_date' => [

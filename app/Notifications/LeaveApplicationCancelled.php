@@ -20,7 +20,7 @@ class LeaveApplicationCancelled extends Notification implements ShouldQueueAfter
     public int $timeout = 30;
 
     /** Seconds to wait before the 2nd and 3rd attempt. */
-    public array $backoff = [30, 120];
+    public int $backoff = 30;
 
     public $locale = 'vi';
 
