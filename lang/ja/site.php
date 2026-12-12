@@ -366,6 +366,7 @@ return [
         'half_day_question' => '半休？',
         'half_day' => '半休',
         'half_day_session' => '半休の時間帯',
+        'full_day' => '終日',
         'morning' => '午前',
         'afternoon' => '午後',
         'reason' => '理由',
@@ -436,6 +437,10 @@ return [
             'rejected_title' => '休暇申請が却下されました',
             'cancelled_title' => '休暇申請が取り消されました',
             'view' => '申請を見る',
+            'daily_summary_title' => '本日の休暇者一覧',
+            'daily_summary_team' => ':team · :count名',
+            'daily_summary_total' => '合計: :count名',
+            'daily_summary_empty' => '本日の休暇者はいません。',
         ],
         'statuses' => [
             'pending' => '承認待ち',

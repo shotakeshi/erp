@@ -13,6 +13,7 @@ use App\Models\LeaveTransaction;
 use App\Models\LeaveType;
 use App\Models\User;
 use App\Notifications\Channels\ChatWorkChannel;
+use App\Notifications\DailyLeaveSummary;
 use App\Notifications\LeaveApplicationApproved;
 use App\Notifications\LeaveApplicationCancelled;
 use App\Notifications\LeaveApplicationRejected;
@@ -530,6 +531,43 @@ class LeaveService extends BaseService
         }
     }
 
+    /**
+     * Queue the ChatWork summary of approved leave covering the date, mentioning HR
+     * Returns the number of employees on leave.
+     */
+    public function sendDailyLeaveSummary(CarbonImmutable $date): int
+    {
+        $applications = LeaveApplication::query()
+            ->where('status', LeaveApplicationStatus::APPROVED)
+            ->whereDate('start_date', '<=', $date)
+            ->whereDate('end_date', '>=', $date)
+            ->with([
+                'employee:id,first_name,last_name',
+                'team:id,name'
+            ])
+            ->get();
+
+        $accounts = config('notifications.chatwork.accounts');
+        $recipients = $this->activeHr()
+            ->map(fn (Employee $hr): ?array => $accounts[strtolower($hr->email)] ?? null)
+            ->filter()
+            ->unique('account_id')
+            ->values()
+            ->all();
+
+        Notification::route(ChatWorkChannel::class, config('notifications.chatwork.rooms.leave'))
+            ->notify(new DailyLeaveSummary($date, $applications, $recipients));
+
+        return $applications->unique('employee_id')->count();
+    }
+
+    private function activeHr(): Collection
+    {
+        return Employee::active()
+            ->whereIn('email', config('notifications.chatwork.hr_emails'))
+            ->get();
+    }
+
     private function chatWorkRecipients(LeaveApplication $leaveApplication): array
     {
         $accounts = config('notifications.chatwork.accounts');
@@ -541,13 +579,9 @@ class LeaveService extends BaseService
             ->with(['reportingManager' => fn ($query) => $query->active()])
             ->first();
 
-        $hr = Employee::active()
-            ->whereIn('email', $hrEmails)
-            ->get();
-
         return collect([$directManager, $directManager?->reportingManager])
             ->filter()
-            ->merge($hr)
+            ->merge($this->activeHr())
             ->reject(fn (Employee $recipient): bool => ! $isHr && $recipient->is($employee))
             ->map(fn (Employee $recipient): ?array => $accounts[strtolower($recipient->email)] ?? null)
             ->filter()

@@ -53,7 +53,6 @@ class LeaveApplicationCancelled extends Notification implements ShouldQueueAfter
                 '🏢 '.__('site.leave_applications.team').': '.ChatWorkChannel::escape($application->team?->name ?? '-'),
                 '📅 '.__('site.leave_applications.period').': '.$this->leavePeriod($application),
             ])
-            .'[hr]'
             .implode("\n", [
                 '🙋 '.__('site.leave_applications.cancelled_by_label').': '.ChatWorkChannel::displayName($application->canceller),
                 '⚪ '.__('site.leave_applications.status').': '.__('site.leave_applications.statuses.cancelled'),

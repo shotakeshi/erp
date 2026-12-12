@@ -15,3 +15,8 @@ Schedule::command('leave:accrue-monthly')
 Schedule::command('leave:grant-seniority')
     ->yearlyOn(1, 1, '00:10')
     ->withoutOverlapping();
+
+Schedule::command('leave:notify-daily-summary')
+    ->weekdays()
+    ->at('07:30')
+    ->withoutOverlapping();

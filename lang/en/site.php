@@ -366,6 +366,7 @@ return [
         'half_day_question' => 'Half Day?',
         'half_day' => 'Half day',
         'half_day_session' => 'Half day session',
+        'full_day' => 'Full day',
         'morning' => 'Morning',
         'afternoon' => 'Afternoon',
         'reason' => 'Reason',
@@ -436,6 +437,10 @@ return [
             'rejected_title' => 'Leave request rejected',
             'cancelled_title' => 'Leave request cancelled',
             'view' => 'View request',
+            'daily_summary_title' => 'EMPLOYEES ON LEAVE TODAY',
+            'daily_summary_team' => ':team · :count employee(s)',
+            'daily_summary_total' => 'Total: :count employee(s) on leave',
+            'daily_summary_empty' => 'No employees are on leave today.',
         ],
         'statuses' => [
             'pending' => 'Pending',

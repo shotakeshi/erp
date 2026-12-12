@@ -54,7 +54,6 @@ class LeaveApplicationRejected extends Notification implements ShouldQueueAfterC
                 '📅 '.__('site.leave_applications.period').': '.$this->leavePeriod($application),
                 '📝 '.__('site.leave_applications.rejection_reason').': '.ChatWorkChannel::escape($application->rejection_reason),
             ])
-            .'[hr]'
             .implode("\n", [
                 '👨‍💼 '.__('site.leave_applications.processed_by_label').': '.ChatWorkChannel::displayName($application->approver),
                 '🔴 '.__('site.leave_applications.status').': '.__('site.leave_applications.statuses.rejected'),

@@ -366,6 +366,7 @@ return [
         'half_day_question' => 'Nghỉ nửa ngày?',
         'half_day' => 'Nửa ngày',
         'half_day_session' => 'Buổi nghỉ',
+        'full_day' => 'Cả ngày',
         'morning' => 'Buổi sáng',
         'afternoon' => 'Buổi chiều',
         'reason' => 'Lý do',
@@ -436,6 +437,10 @@ return [
             'rejected_title' => 'Đơn nghỉ phép đã bị từ chối',
             'cancelled_title' => 'Đơn nghỉ phép đã bị huỷ',
             'view' => 'Xem đơn',
+            'daily_summary_title' => 'DANH SÁCH NHÂN VIÊN NGHỈ HÔM NAY',
+            'daily_summary_team' => ':team · :count người',
+            'daily_summary_total' => 'Tổng số nhân viên nghỉ: :count Người',
+            'daily_summary_empty' => 'Hôm nay không có nhân viên nghỉ.',
         ],
         'statuses' => [
             'pending' => 'Chờ duyệt',

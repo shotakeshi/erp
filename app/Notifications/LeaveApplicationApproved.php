@@ -53,7 +53,6 @@ class LeaveApplicationApproved extends Notification implements ShouldQueueAfterC
                 '🏢 '.__('site.leave_applications.team').': '.ChatWorkChannel::escape($application->team?->name ?? '-'),
                 '📅 '.__('site.leave_applications.period').': '.$this->leavePeriod($application),
             ])
-            .'[hr]'
             .implode("\n", [
                 '👨‍💼 '.__('site.leave_applications.approver', ['name' => ChatWorkChannel::displayName($application->approver)]),
                 '🟢 '.__('site.leave_applications.status').': '.__('site.leave_applications.statuses.approved'),
