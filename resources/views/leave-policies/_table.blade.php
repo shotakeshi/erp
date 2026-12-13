@@ -37,9 +37,8 @@
                         @endif
                     </td>
                     <td class="text-nowrap">
-                        <span class="d-block">{{ $leavePolicy->effective_from->format('d/m/Y')
-                        . " -> " . ($leavePolicy->effective_to?->format('d/m/Y') ?? "-")}}</span>
-                        </span>
+                        {{ $leavePolicy->effective_from->format('d/m/Y') }}
+                        – {{ $leavePolicy->effective_to?->format('d/m/Y') ?? '-' }}
                     </td>
                     <td class="text-center text-nowrap">
                         <a

@@ -1,6 +1,5 @@
 @php
     $remaining = (float) $summary->remaining_days;
-//    $pending = (float) $summary->pending_days;
 @endphp
 
 <p class="mb-1 font-weight-semibold">
@@ -19,8 +18,3 @@
 <p class="mb-0 text-muted text-nowrap">
     {{ __('site.leave_balances.used') }} {{ abs((float) $summary->used_days) }}
 </p>
-{{--@if($pending > 0)--}}
-{{--    <p class="mb-0 text-warning text-nowrap">--}}
-{{--        {{ __('site.leave_balances.pending') }} {{ $pending }}--}}
-{{--    </p>--}}
-{{--@endif--}}

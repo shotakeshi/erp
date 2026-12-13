@@ -36,7 +36,7 @@
                                 aria-controls="apply-leave"
                                 aria-expanded="{{ $applyLeaveHasErrors }}"
                             >
-                                <i class="fas fa-plus me-1" aria-hidden="true"></i> {{ __('site.leave_applications.apply') }}
+                                <i class="fas fa-plus mr-1" aria-hidden="true"></i> {{ __('site.leave_applications.apply') }}
                             </button>
                         </div>
                         <div class="col-lg-6 text-lg-right mt-2 mt-lg-0">
@@ -173,7 +173,7 @@
                     <div class="form-group mb-0 clearfix">
                         <button
                             type="submit"
-                            class="btn btn-primary waves-effect waves-light btn-sm px-4 mt-3 float-right mb-0 ml-2"
+                            class="btn btn-primary waves-effect waves-light btn-sm px-4 mt-3 float-right ml-2"
                         >
                             <i class="fas fa-save" aria-hidden="true"></i>
                             {{ __('site.leave_applications.submit') }}

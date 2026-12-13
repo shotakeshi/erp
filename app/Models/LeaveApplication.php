@@ -112,9 +112,4 @@ class LeaveApplication extends Model
     {
         return (int) today()->diffInDays($this->start_date->copy()->startOfDay(), false);
     }
-
-    public function getWaitingDaysAttribute(): int
-    {
-        return (int) $this->created_at->copy()->startOfDay()->diffInDays(today());
-    }
 }

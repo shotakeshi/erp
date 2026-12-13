@@ -97,12 +97,6 @@
                         </span>
                         <p class="mb-0 mt-1 font-12 text-muted text-nowrap">
                             @if($isPending)
-{{--                                @if($leaveApplication->waiting_days === 0)--}}
-{{--                                    {{ __('site.leave_applications.submitted_today') }}--}}
-{{--                                @else--}}
-{{--                                    {{ trans_choice('site.leave_applications.waiting_days', $leaveApplication->waiting_days, ['count' => $leaveApplication->waiting_days]) }}--}}
-{{--                                @endif--}}
-{{--                                <br>--}}
                                 {{ $reportingManager
                                     ? __('site.leave_applications.approver', ['name' => $reportingManager->full_name])
                                     : __('site.leave_applications.no_approver') }}

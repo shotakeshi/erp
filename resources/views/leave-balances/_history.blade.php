@@ -36,7 +36,10 @@
                             </td>
                             <td>
                                 @if($transaction->application)
-                                    <a href="{{ route('leave-applications.show', $transaction->application) }}" class="mb-0 font-12 text-blue text-nowrap">
+                                    <a
+                                        href="{{ route('leave-applications.show', $transaction->application) }}"
+                                        class="font-12 text-nowrap"
+                                    >
                                         {{ __('site.leave_balances.application') }}: <br>
                                         {{ $transaction->application->start_date->format('d/m/Y') }}
                                         – {{ $transaction->application->end_date->format('d/m/Y') }}

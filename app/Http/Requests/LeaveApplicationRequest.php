@@ -21,11 +21,12 @@ class LeaveApplicationRequest extends FormRequest
             'employee_id' => ['required', 'integer', 'exists:employees,id'],
             'team_id' => ['required', 'integer', 'exists:teams,id'],
             'leave_type_id' => ['required', 'integer', 'exists:leave_types,id'],
-            'start_date' => ['required', 'date_format:d/m/Y'],
+            'start_date' => ['required', 'date_format:d/m/Y', 'before_or_equal:end_date','after_or_equal:today',],
             'end_date' => [
                 'required',
                 'date_format:d/m/Y',
                 'after_or_equal:start_date',
+
                 Rule::when($this->boolean('is_half_day'), ['same:start_date']),
             ],
             'is_half_day' => ['required', 'boolean'],
