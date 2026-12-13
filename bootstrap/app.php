@@ -5,6 +5,7 @@
     use Illuminate\Foundation\Configuration\Exceptions;
     use Illuminate\Foundation\Configuration\Middleware;
     use Illuminate\Http\Request;
+    use Spatie\Permission\Middleware\PermissionMiddleware;
     use Symfony\Component\HttpFoundation\Response;
     
     return Application::configure(basePath: dirname(__DIR__))
@@ -17,6 +18,9 @@
         $middleware->redirectUsersTo('/dashboard');
         $middleware->web(append: [
             SetLocale::class,
+        ]);
+        $middleware->alias([
+            'permission' => PermissionMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

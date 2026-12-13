@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\CoreRole;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+
+class RoleService extends BaseService
+{
+    public function create(string $name, array $permissions): Role
+    {
+        return DB::transaction(function () use ($name, $permissions): Role {
+            $role = Role::create(['name' => $name, 'guard_name' => 'web']);
+            $role->syncPermissions($permissions);
+
+            return $role;
+        });
+    }
+
+    public function update(Role $role, string $name, array $permissions): void
+    {
+        if (CoreRole::isCore($role->name) && $role->name !== $name) {
+            $this->fail(__('site.roles.core_role_locked'));
+        }
+
+        DB::transaction(function () use ($role, $name, $permissions): void {
+            $role->update(['name' => $name]);
+            $role->syncPermissions($permissions);
+        });
+    }
+
+    public function delete(Role $role): void
+    {
+        if (CoreRole::isCore($role->name)) {
+            $this->fail(__('site.roles.core_role_locked'));
+        }
+
+        if ($role->users()->exists()) {
+            $this->fail(__('site.roles.has_users'));
+        }
+
+        $role->delete();
+    }
+}

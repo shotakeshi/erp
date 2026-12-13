@@ -12,11 +12,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasUuids, LogsActivity;
+    use HasFactory, HasRoles, HasUuids, LogsActivity, Notifiable;
 
     public const ACTIVITY_MODULE = ActivityModule::USER;
 
@@ -104,6 +105,11 @@ class User extends Authenticatable
     public function canApproveAllLeave(): bool
     {
         return in_array($this->email, config('leave.approve_all_emails'), true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return in_array($this->email, config('app.super_admin_emails', []), true);
     }
 
     protected static function booted(): void

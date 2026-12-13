@@ -64,6 +64,9 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('leave-policies.index') }}">{{ __('site.leave_policies.title') }}</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('leave-applications.index') }}">{{ __('site.leave_applications.title') }}</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('leave-balances.index') }}">{{ __('site.leave_balances.title') }}</a></li>
+                    @can('roles.view')
+                        <li class="nav-item"><a class="nav-link" href="{{ route('roles.index') }}">{{ __('site.roles.title') }}</a></li>
+                    @endcan
 
                 </ul>
             </div><!-- end Dashboards -->

@@ -13,6 +13,7 @@ use App\Http\Controllers\PositionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectAssignmentController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TeamAssignmentController;
 use App\Http\Controllers\TeamController;
 use App\Services\LocationService;
@@ -99,6 +100,13 @@ Route::middleware('auth')->group(function () {
     Route::resource('leave-balances', LeaveBalanceController::class)
         ->only(['index', 'show', 'edit', 'update'])
         ->parameters(['leave-balances' => 'employee']);
+
+    Route::resource('roles', RoleController::class)
+        ->except(['show'])
+        ->middlewareFor('index', 'permission:roles.view')
+        ->middlewareFor(['create', 'store'], 'permission:roles.create')
+        ->middlewareFor(['edit', 'update'], 'permission:roles.edit')
+        ->middlewareFor('destroy', 'permission:roles.delete');
 
     Route::prefix('profiles')->name('profiles.')->group(function () {
         Route::get('/change-password', [ProfileController::class, 'changePassword'])->name('change-password');
