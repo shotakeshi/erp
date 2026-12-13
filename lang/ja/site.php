@@ -376,6 +376,7 @@ return [
         'status' => 'ステータス',
         'all' => 'すべて',
         'pending_my_approval' => '自分の承認待ち',
+        'mine' => '自分の申請',
         'search_placeholder' => '従業員名・メール・社員コードで検索',
         'all_employees' => 'すべての従業員',
         'all_leave_types' => 'すべての休暇種別',

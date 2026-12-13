@@ -376,6 +376,7 @@ return [
         'status' => 'Trạng thái',
         'all' => 'Tất cả',
         'pending_my_approval' => 'Chờ tôi duyệt',
+        'mine' => 'Đơn của tôi',
         'search_placeholder' => 'Tìm theo tên, email hoặc mã nhân viên',
         'all_employees' => 'Tất cả nhân viên',
         'all_leave_types' => 'Tất cả loại nghỉ phép',

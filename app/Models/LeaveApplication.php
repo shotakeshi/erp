@@ -97,6 +97,17 @@ class LeaveApplication extends Model
                 ));
     }
 
+    public function scopeSubmittedBy(Builder $query, User $user): Builder
+    {
+        $employee = $user->employee;
+
+        if ($employee === null) {
+            return $query->whereKey([]);
+        }
+
+        return $query->where('employee_id', $employee->getKey());
+    }
+
     public function getDaysUntilStartAttribute(): int
     {
         return (int) today()->diffInDays($this->start_date->copy()->startOfDay(), false);

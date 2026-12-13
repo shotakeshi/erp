@@ -376,6 +376,7 @@ return [
         'status' => 'Status',
         'all' => 'All',
         'pending_my_approval' => 'Pending My Approval',
+        'mine' => 'My Applications',
         'search_placeholder' => 'Search by employee name, email or code',
         'all_employees' => 'All Employees',
         'all_leave_types' => 'All Leave Types',

@@ -23,6 +23,10 @@ class LeaveApplicationQuery
                 $filters['pending_my_approval'] ?? null,
                 fn (Builder $query) => $query->awaitingApprovalBy($user)
             )
+            ->when(
+                $filters['mine'] ?? null,
+                fn (Builder $query) => $query->submittedBy($user)
+            )
             ->with([
                 'employee:id,employee_id,first_name,last_name,avatar,email,reporting_manager_id',
                 'employee.reportingManager' => fn ($query) => $query->active()->select(['id', 'first_name', 'last_name']),
@@ -48,5 +52,10 @@ class LeaveApplicationQuery
     public function awaitingApprovalCount(User $user): int
     {
         return LeaveApplication::query()->awaitingApprovalBy($user)->count();
+    }
+
+    public function submittedCount(User $user): int
+    {
+        return LeaveApplication::query()->submittedBy($user)->count();
     }
 }

@@ -20,6 +20,7 @@ class LeaveApplicationController extends Controller
         'search',
         'status',
         'pending_my_approval',
+        'mine',
         'employee_id',
         'team_id',
         'leave_type_id',
@@ -41,14 +42,15 @@ class LeaveApplicationController extends Controller
     {
 
         $leaveTypes = LeaveType::query()->get();
-
+        $user = $request->user();
         return view('leave-applications.index', [
             'leaveApplications' => $this->leaveApplicationQuery->paginate(
                 $request->only(self::FILTER_KEYS),
-                $request->user(),
+                $user,
             ),
             'statusCounts' => $this->leaveApplicationQuery->statusCounts(),
-            'pendingMyApprovalCount' => $this->leaveApplicationQuery->awaitingApprovalCount($request->user()),
+            'pendingMyApprovalCount' => $this->leaveApplicationQuery->awaitingApprovalCount($user),
+            'mineCount' => $this->leaveApplicationQuery->submittedCount($user),
             'employees' => $this->formOptionService->employeeOptions(),
             'teams' => $this->formOptionService->teamOptions(),
             'teamOptionsByEmployee' => $this->formOptionService->TeamOptionsByEmployee(),
