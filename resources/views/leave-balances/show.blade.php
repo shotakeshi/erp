@@ -32,9 +32,15 @@
                             alt="{{ $employee->full_name }}"
                         >
                         <div class="media-body align-self-center ml-3">
-                            <p class="font-14 font-weight-bold mb-0">{{ $employee->full_name }}</p>
-                            <p class="mb-0 font-12 text-muted">{{ $employee->employee_id }}</p>
-                            <p class="mb-0 font-12 text-muted text-break">{{ $employee->email }}</p>
+                            <h4 class="mt-0 mb-1 font-16 font-weight-semibold text-primary">{{ $employee->full_name }}</h4>
+                            <p class="mb-1">
+                                <i class="fas fa-id-badge fa-fw text-muted mr-1" aria-hidden="true"></i>
+                                {{ $employee->employee_id }}
+                            </p>
+                            <p class="mb-0 text-break">
+                                <i class="fas fa-envelope fa-fw text-muted mr-1" aria-hidden="true"></i>
+                                <a href="mailto:{{ $employee->email }}">{{ $employee->email }}</a>
+                            </p>
                         </div>
                     </div>
                 </div>

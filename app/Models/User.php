@@ -109,7 +109,7 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return in_array($this->email, config('app.super_admin_emails', []), true);
+        return in_array($this->email, config('permission.super_admin_emails', []), true);
     }
 
     protected static function booted(): void

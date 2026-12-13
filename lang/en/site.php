@@ -510,6 +510,9 @@ return [
         'expand_all' => 'Expand all',
         'select_all' => 'Select all',
         'empty' => 'No roles yet.',
+        'role' => 'Role',
+        'assign' => 'Change role',
+        'no_role' => 'No role',
         'core' => 'Built-in',
         'modules' => [
             'employees' => 'Employees',

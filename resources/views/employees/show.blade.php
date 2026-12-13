@@ -3,6 +3,7 @@
 
 @php
     $status = $employee->user?->status;
+    $currentRole = $employee->user?->roles->first()?->name;
 @endphp
 
 @section('content')
@@ -26,13 +27,13 @@
                         >
                         <div class="media-body align-self-center ml-3">
                             <h4 class="mt-0 mb-1 font-16 font-weight-semibold text-primary">{{ $employee->full_name }}</h4>
-                            <p class="text-muted mb-1">
-                                <i class="fas fa-id-badge fa-fw mr-1" aria-hidden="true"></i>
+                            <p class="mb-1">
+                                <i class="fas fa-id-badge fa-fw text-muted mr-1" aria-hidden="true"></i>
                                 {{ $employee->employee_id }}
                             </p>
                             <p class="mb-0 text-break">
                                 <i class="fas fa-envelope fa-fw text-muted mr-1" aria-hidden="true"></i>
-                                <a href="mailto:{{ $employee->email }}" class="text-muted">{{ $employee->email }}</a>
+                                <a href="mailto:{{ $employee->email }}">{{ $employee->email }}</a>
                             </p>
                         </div>
                     </div>
@@ -51,6 +52,13 @@
                             <span>
                                 <span class="text-muted">{{ __('site.employees.position') }}:</span>
                                 {{ $employee->position?->name ?? '-' }}
+                            </span>
+                        </li>
+                        <li class="d-flex mb-2">
+                            <i class="fas fa-user-shield fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
+                            <span>
+                                <span class="text-muted">{{ __('site.roles.role') }}:</span>
+                                {{ $currentRole ?? __('site.roles.no_role') }}
                             </span>
                         </li>
                         <li class="d-flex">
@@ -138,6 +146,17 @@
                         <i class="fas fa-edit" aria-hidden="true"></i>
                         {{ __('site.employees.edit') }}
                     </a>
+                    @can('roles.edit')
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary btn-block mb-2"
+                            data-toggle="modal"
+                            data-target="#employee-role-modal"
+                        >
+                            <i class="fas fa-user-shield" aria-hidden="true"></i>
+                            {{ __('site.roles.assign') }}
+                        </button>
+                    @endcan
                     <a href="{{ route('employees.index') }}" class="btn btn-sm btn-outline-gray btn-block">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i>
                         {{ __('site.employees.list') }}
@@ -146,4 +165,8 @@
             </div>
         </div>
     </div>
+
+    @can('roles.edit')
+        @include('employees._role-modal')
+    @endcan
 @endsection

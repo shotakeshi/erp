@@ -510,6 +510,9 @@ return [
         'expand_all' => 'すべて展開',
         'select_all' => 'すべて選択',
         'empty' => 'ロールがありません。',
+        'role' => 'ロール',
+        'assign' => 'ロール変更',
+        'no_role' => 'ロールなし',
         'core' => '標準',
         'modules' => [
             'employees' => '社員',

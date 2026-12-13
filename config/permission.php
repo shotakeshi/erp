@@ -225,4 +225,19 @@ return [
 
         // 'column_names_except' => ['created_at', 'updated_at', 'deleted_at'],
     ],
+
+    /*
+   |--------------------------------------------------------------------------
+   | Super Admin Accounts
+   |--------------------------------------------------------------------------
+   |
+   | User login emails that pass every permission check without a role.
+   | They do not bypass model policies (for example LeaveApplicationPolicy).
+   | Only User::isSuperAdmin() reads this list.
+   |
+   */
+
+    'super_admin_emails' => [
+        'admin@erp.com',
+    ],
 ];

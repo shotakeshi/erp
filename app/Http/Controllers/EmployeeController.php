@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CoreRole;
 use App\Enums\UserStatus;
+use App\Exceptions\ServiceException;
 use App\Http\Requests\EmployeeRequest;
+use App\Http\Requests\EmployeeRoleRequest;
 use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\AccountActivationNotification;
@@ -11,6 +14,7 @@ use App\Notifications\AccountPasswordResetNotification;
 use App\Queries\EmployeeQuery;
 use App\Services\FileUploadService;
 use App\Services\LocationService;
+use App\Services\RoleService;
 use App\Services\Shared\FormOptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +22,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
+use Throwable;
 
 class EmployeeController extends Controller
 {
@@ -34,6 +40,7 @@ class EmployeeController extends Controller
         protected LocationService $locationService,
         private readonly FileUploadService $fileUploadService,
         private readonly EmployeeQuery $employeeQuery,
+        private readonly RoleService $roleService,
     ) {}
 
     public function index(Request $request): View
@@ -75,6 +82,7 @@ class EmployeeController extends Controller
                     'name' => $employeeRequests['first_name'].' '.$employeeRequests['last_name'],
                     'email' => $employeeRequests['email'],
                 ]);
+                $user->assignRole(CoreRole::EMPLOYEE->value);
                 // make employee
                 $user->employee()->create($employeeRequests);
             });
@@ -94,7 +102,7 @@ class EmployeeController extends Controller
     public function show(Employee $employee): View
     {
         $employee->load([
-            'user',
+            'user.roles',
             'department',
             'position',
             'reportingManager',
@@ -102,6 +110,7 @@ class EmployeeController extends Controller
 
         return view('employees.show', [
             'employee' => $employee,
+            'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->get(['id', 'name']),
             'province' => $employee->city ? $this->locationService->province($employee->city) : null,
             'ward' => $employee->state ? $this->locationService->ward($employee->state) : null,
             'activities' => $employee->activities()
@@ -244,6 +253,19 @@ class EmployeeController extends Controller
         );
 
         return back()->with('success', __('common.messages.activation_link_sent'));
+    }
+
+    public function updateRole(EmployeeRoleRequest $request, Employee $employee): RedirectResponse
+    {
+        try {
+            $this->roleService->assignToEmployee($employee, $request->validated('role'));
+            return back()->with('success', __('common.messages.updated'));
+        } catch (Throwable $e) {
+            report($e);
+            return back()
+                ->withInput()
+                ->with('error', __('common.messages.update_failed'));
+        }
     }
 
     public function resetAccountPassword(Employee $employee): RedirectResponse

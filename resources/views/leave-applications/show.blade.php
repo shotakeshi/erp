@@ -34,13 +34,13 @@
                         >
                         <div class="media-body align-self-center ml-3">
                             <h4 class="mt-0 mb-1 font-16 font-weight-semibold text-primary">{{ $employee->full_name }}</h4>
-                            <p class="text-muted mb-1">
-                                <i class="fas fa-id-badge fa-fw mr-1" aria-hidden="true"></i>
+                            <p class="mb-1">
+                                <i class="fas fa-id-badge fa-fw text-muted mr-1" aria-hidden="true"></i>
                                 {{ $employee->employee_id }}
                             </p>
                             <p class="mb-0 text-break">
                                 <i class="fas fa-envelope fa-fw text-muted mr-1" aria-hidden="true"></i>
-                                <a href="mailto:{{ $employee->email }}" class="text-muted">{{ $employee->email }}</a>
+                                <a href="mailto:{{ $employee->email }}">{{ $employee->email }}</a>
                             </p>
                         </div>
                     </div>
@@ -104,7 +104,7 @@
                                             {{ $leaveApplication->leaveType->is_paid ? __('site.leave_types.paid') : __('site.leave_types.unpaid') }}
                                         </span>
                                     </div>
-                                    <p class="text-muted font-12 mb-0">
+                                    <p class="mb-0">
                                         #{{ $leaveApplication->id }}
                                         · {{ __('site.leave_applications.submitted_at', ['time' => $leaveApplication->created_at->format('d/m/Y H:i')]) }}
                                     </p>

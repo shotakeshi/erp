@@ -510,6 +510,9 @@ return [
         'expand_all' => 'Mở rộng tất cả',
         'select_all' => 'Chọn tất cả',
         'empty' => 'Chưa có vai trò nào.',
+        'role' => 'Vai trò',
+        'assign' => 'Đổi vai trò',
+        'no_role' => 'Chưa có vai trò',
         'core' => 'Mặc định',
         'modules' => [
             'employees' => 'Nhân viên',
