@@ -523,6 +523,7 @@ return [
             'leave_applications' => '休暇申請',
             'leave_balances' => '休暇残高',
             'roles' => '権限管理',
+            'activity_logs' => 'アクティビティログ',
         ],
         'actions' => [
             'view' => '閲覧',
@@ -532,6 +533,12 @@ return [
             'approve' => '承認',
             'reject' => '却下',
             'cancel' => '取消',
+            'profile' => [
+                'view' => '他の社員のプロフィール閲覧',
+            ],
+            'sensitive' => [
+                'view' => '機密情報の閲覧',
+            ],
         ],
         'has_users' => 'ユーザーに割り当てられているロールは削除できません。',
         'core_role_locked' => '標準ロールは名前の変更や削除ができません。',

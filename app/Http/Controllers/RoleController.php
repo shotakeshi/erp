@@ -76,7 +76,7 @@ class RoleController extends Controller
             );
 
             return redirect()
-                ->route('roles.index')
+                ->route('roles.edit', $role)
                 ->with('success', __('common.messages.updated'));
         } catch (Throwable $e) {
             report($e);

@@ -44,17 +44,55 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
     Route::prefix('employees')->name('employees.')->group(function () {
-        Route::get('trash', [EmployeeController::class, 'trash'])->name('trash');
-        Route::post('{employee}/restore', [EmployeeController::class, 'restore'])->withTrashed()->name('restore');
-        Route::post('{employee}/resend-activation', [EmployeeController::class, 'resendActivation'])->withTrashed()->name('resend-activation');
-        Route::post('{employee}/reset-password', [EmployeeController::class, 'resetAccountPassword'])->name('reset-password');
+        Route::middleware('permission:employees.view')->group(function () {
+            Route::get('trash', [EmployeeController::class, 'trash'])->name('trash');
+        });
+
+        Route::middleware('permission:employees.edit')->group(function () {
+            Route::post('{employee}/resend-activation', [EmployeeController::class, 'resendActivation'])
+                ->withTrashed()
+                ->name('resend-activation');
+            Route::post('{employee}/reset-password', [EmployeeController::class, 'resetAccountPassword'])
+                ->name('reset-password');
+
+            Route::put('{employee}/status', [EmployeeController::class, 'updateStatus'])
+                ->name('status.update');
+        });
+
+        Route::middleware('permission:employees.delete')->group(function () {
+            Route::post('{employee}/restore', [EmployeeController::class, 'restore'])
+                ->withTrashed()
+                ->name('restore');
+        });
+
         Route::put('{employee}/role', [EmployeeController::class, 'updateRole'])
             ->middleware('permission:roles.edit')
             ->name('role.update');
-        Route::put('{employee}/status', [EmployeeController::class, 'updateStatus'])
-            ->middleware('permission:employees.edit')
-            ->name('status.update');
     });
+
+    Route::resource('employees', EmployeeController::class)
+        ->middlewareFor('index', 'permission:employees.view')
+        ->middlewareFor('show', 'can:view,employee')
+        ->middlewareFor(['create', 'store'], 'permission:employees.create')
+        ->middlewareFor(['edit', 'update'], 'permission:employees.edit')
+        ->middlewareFor('destroy', 'permission:employees.delete');
+
+
+
+//    Route::prefix('projects')->name('projects.')->group(function () {
+//        Route::get('employee-options', [ProjectAssignmentController::class, 'employeeOptions'])->name('employee-options');
+//        Route::get('trash', [ProjectController::class, 'trash'])->name('trash');
+//        Route::post('{project}/restore', [ProjectController::class, 'restore'])->withTrashed()->name('restore');
+//    });
+
+//    Route::resource('projects', ProjectController::class);
+//
+//    Route::prefix('projects/{project}')->name('projects.')->group(function () {
+//        Route::get('employee-options', [ProjectAssignmentController::class, 'employeeOptions'])->name('assignments.employee-options');
+//        Route::post('assignments', [ProjectAssignmentController::class, 'store'])->name('assignments.store');
+//        Route::put('assignments/{employee}', [ProjectAssignmentController::class, 'update'])->name('assignments.update');
+//        Route::delete('assignments/{employee}', [ProjectAssignmentController::class, 'destroy'])->withTrashed()->name('assignments.destroy');
+//    });
 
     Route::prefix('teams')->name('teams.')->group(function () {
         Route::get('employee-options', [TeamAssignmentController::class, 'employeeOptions'])->name('employee-options');
@@ -63,21 +101,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::resource('teams', TeamController::class)->withTrashed(['show']);
-
-    Route::prefix('projects')->name('projects.')->group(function () {
-        Route::get('employee-options', [ProjectAssignmentController::class, 'employeeOptions'])->name('employee-options');
-        Route::get('trash', [ProjectController::class, 'trash'])->name('trash');
-        Route::post('{project}/restore', [ProjectController::class, 'restore'])->withTrashed()->name('restore');
-    });
-
-    Route::resource('projects', ProjectController::class);
-
-    Route::prefix('projects/{project}')->name('projects.')->group(function () {
-        Route::get('employee-options', [ProjectAssignmentController::class, 'employeeOptions'])->name('assignments.employee-options');
-        Route::post('assignments', [ProjectAssignmentController::class, 'store'])->name('assignments.store');
-        Route::put('assignments/{employee}', [ProjectAssignmentController::class, 'update'])->name('assignments.update');
-        Route::delete('assignments/{employee}', [ProjectAssignmentController::class, 'destroy'])->withTrashed()->name('assignments.destroy');
-    });
 
     Route::prefix('teams/{team}')->name('teams.')->group(function () {
         Route::get('employee-options', [TeamAssignmentController::class, 'employeeOptions'])->name('assignments.employee-options');
@@ -88,7 +111,6 @@ Route::middleware('auth')->group(function () {
 
     Route::resources(
         [
-            'employees' => EmployeeController::class,
             'departments' => DepartmentController::class,
             'positions' => PositionController::class,
         ]

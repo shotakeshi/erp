@@ -14,12 +14,14 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6">
-                            <x-action-button
-                                    icon="fas fa-plus"
-                                    type="primary"
-                                    :href="route('employees.create')">
-                                {{ __('common.button.add') . ' ' .  __('site.employees.title') }}
-                            </x-action-button>
+                            @can('employees.create')
+                                <x-action-button
+                                        icon="fas fa-plus"
+                                        type="primary"
+                                        :href="route('employees.create')">
+                                    {{ __('common.button.add') . ' ' .  __('site.employees.title') }}
+                                </x-action-button>
+                            @endcan
                         </div>
                         <div class="col-lg-6">
                             <a href="{{ route('employees.trash') }}" class="btn btn-outline-gray float-right">

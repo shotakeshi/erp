@@ -523,6 +523,7 @@ return [
             'leave_applications' => 'Leave applications',
             'leave_balances' => 'Leave balances',
             'roles' => 'Roles and Permissions',
+            'activity_logs' => 'Activity logs',
         ],
         'actions' => [
             'view' => 'View',
@@ -532,6 +533,12 @@ return [
             'approve' => 'Approve',
             'reject' => 'Reject',
             'cancel' => 'Cancel',
+            'profile' => [
+                'view' => 'View other profiles',
+            ],
+            'sensitive' => [
+                'view' => 'View sensitive information',
+            ],
         ],
         'has_users' => 'Cannot delete a role that is assigned to users.',
         'core_role_locked' => 'Built-in roles cannot be renamed or deleted.',

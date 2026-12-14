@@ -96,19 +96,21 @@
                                 {{ __('site.employees.overview') }}
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a
-                                id="employee-activity-tab"
-                                class="nav-link"
-                                data-toggle="pill"
-                                href="#employee-activity"
-                                role="tab"
-                                aria-controls="employee-activity"
-                                aria-selected="false"
-                            >
-                                {{ __('site.employees.activity') }}
-                            </a>
-                        </li>
+                        @can('activity_logs.view')
+                            <li class="nav-item">
+                                <a
+                                    id="employee-activity-tab"
+                                    class="nav-link"
+                                    data-toggle="pill"
+                                    href="#employee-activity"
+                                    role="tab"
+                                    aria-controls="employee-activity"
+                                    aria-selected="false"
+                                >
+                                    {{ __('site.employees.activity') }}
+                                </a>
+                            </li>
+                        @endcan
                     </ul>
 
                     <div class="tab-content" id="employee-profile-tab-content">
@@ -125,14 +127,16 @@
                             ])
                         </div>
 
-                        <div
-                            id="employee-activity"
-                            class="tab-pane fade"
-                            role="tabpanel"
-                            aria-labelledby="employee-activity-tab"
-                        >
-                            @include('employees._activities', ['activities' => $activities])
-                        </div>
+                        @can('activity_logs.view')
+                            <div
+                                id="employee-activity"
+                                class="tab-pane fade"
+                                role="tabpanel"
+                                aria-labelledby="employee-activity-tab"
+                            >
+                                @include('employees._activities', ['activities' => $activities])
+                            </div>
+                        @endcan
                     </div>
                 </div>
             </div>
@@ -142,10 +146,12 @@
             <div class="card">
                 <div class="card-header">{{ __('site.employees.actions') }}</div>
                 <div class="card-body">
-                    <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning btn-block mb-2">
-                        <i class="fas fa-edit" aria-hidden="true"></i>
-                        {{ __('site.employees.edit') }}
-                    </a>
+                    @can('employees.edit')
+                        <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning btn-block mb-2">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
+                            {{ __('site.employees.edit') }}
+                        </a>
+                    @endcan
                     @if (! $employee->user?->is(auth()->user()))
                         @can('roles.edit')
                             <button

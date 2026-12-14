@@ -523,6 +523,7 @@ return [
             'leave_applications' => 'Đơn nghỉ phép',
             'leave_balances' => 'Số ngày phép',
             'roles' => 'Phân quyền',
+            'activity_logs' => 'Nhật ký hoạt động',
         ],
         'actions' => [
             'view' => 'Xem',
@@ -532,6 +533,12 @@ return [
             'approve' => 'Duyệt',
             'reject' => 'Từ chối',
             'cancel' => 'Hủy',
+            'profile' => [
+                'view' => 'Xem hồ sơ người khác',
+            ],
+            'sensitive' => [
+                'view' => 'Xem thông tin nhạy cảm',
+            ],
         ],
         'has_users' => 'Không thể xóa vai trò đang được gán cho người dùng.',
         'core_role_locked' => 'Không thể đổi tên hoặc xóa vai trò mặc định.',

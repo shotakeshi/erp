@@ -43,24 +43,32 @@
                                 <i class="fas fa-eye"></i>
                             </a>
                             @if(request()->routeIs('employees.trash'))
-                                <form action="{{ route('employees.restore', $employee) }}" method="POST" class="d-inline" >
-                                    @csrf
-                                    <button
-                                        type="submit"
-                                        class="btn btn-sm btn-outline-success"
-                                        title="{{ __('common.button.restore') }}"
-                                        onclick="return confirm('{{ __('common.messages.confirm_restore') }}')" >
-                                        <i class="fas fa-undo"></i> {{ __('common.button.restore') }}
-                                    </button>
-                                </form>
+                                @can('employees.delete')
+                                    <form action="{{ route('employees.restore', $employee) }}" method="POST" class="d-inline" >
+                                        @csrf
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm btn-outline-success"
+                                            title="{{ __('common.button.restore') }}"
+                                            onclick="return confirm('{{ __('common.messages.confirm_restore') }}')" >
+                                            <i class="fas fa-undo"></i> {{ __('common.button.restore') }}
+                                        </button>
+                                    </form>
+                                @endcan
                             @else
-                                <a style="width: 34px; height: 34px" href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <x-form.delete-button
-                                    :action="route('employees.destroy',$employee)"
-                                />
-                                @include('employees._account', ['employee' => $employee])
+                                @can('employees.edit')
+                                    <a style="width: 34px; height: 34px" href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                @endcan
+                                @can('employees.delete')
+                                    <x-form.delete-button
+                                        :action="route('employees.destroy',$employee)"
+                                    />
+                                @endcan
+                                @canany(['employees.edit', 'roles.edit'])
+                                    @include('employees._account', ['employee' => $employee])
+                                @endcanany
                             @endif
                         </div>
                     </td>

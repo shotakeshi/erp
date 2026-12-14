@@ -14,7 +14,7 @@ class PermissionSeeder extends Seeder
      * Permission actions per module, named "<module>.<action>".
      */
     public const PERMISSIONS = [
-        'employees' => ['view', 'create', 'edit', 'delete'],
+        'employees' => ['view', 'profile.view', 'sensitive.view', 'create', 'edit', 'delete'],
         'departments' => ['view', 'create', 'edit', 'delete'],
         'positions' => ['view', 'create', 'edit', 'delete'],
         'teams' => ['view', 'create', 'edit', 'delete'],
@@ -24,6 +24,7 @@ class PermissionSeeder extends Seeder
         'leave_applications' => ['view', 'create', 'approve', 'reject', 'cancel'],
         'leave_balances' => ['view', 'edit'],
         'roles' => ['view', 'create', 'edit', 'delete'],
+        'activity_logs' => ['view'],
     ];
 
     /**
@@ -32,6 +33,7 @@ class PermissionSeeder extends Seeder
     public const CORE_ROLE_PERMISSIONS = [
         'Manager' => [
             'employees.view',
+            'employees.profile.view',
             'departments.view',
             'positions.view',
             'teams.view',
@@ -44,6 +46,7 @@ class PermissionSeeder extends Seeder
             'leave_balances.view',
         ],
         'Employee' => [
+            'employees.profile.view',
             'leave_applications.view',
             'leave_applications.create',
             'leave_balances.view',
@@ -55,19 +58,32 @@ class PermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $allPermissions = [];
+        $newPermissions = [];
 
         foreach (self::PERMISSIONS as $module => $actions) {
             foreach ($actions as $action) {
-                $allPermissions[] = Permission::findOrCreate("{$module}.{$action}", 'web')->name;
+                $permission = Permission::findOrCreate("{$module}.{$action}", 'web');
+                $allPermissions[] = $permission->name;
+
+                if ($permission->wasRecentlyCreated) {
+                    $newPermissions[] = $permission->name;
+                }
             }
         }
 
         foreach (CoreRole::cases() as $coreRole) {
             $role = Role::firstOrCreate(['name' => $coreRole->value, 'guard_name' => 'web']);
+            $initialPermissions = $this->initialPermissions($coreRole, $allPermissions);
 
             if ($role->wasRecentlyCreated) {
-                $role->syncPermissions($this->initialPermissions($coreRole, $allPermissions));
+                $role->syncPermissions($initialPermissions);
+
+                continue;
             }
+
+            // An existing core role receives only permissions added to the catalog since the last run,
+            // so permissions removed from it on the role screen are not granted again.
+            $role->givePermissionTo(array_values(array_intersect($initialPermissions, $newPermissions)));
         }
     }
 
