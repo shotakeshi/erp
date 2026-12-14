@@ -153,7 +153,7 @@ class EmployeeQuery
         return $this->employeeFilter
             ->apply($query->visible(), $filters)
             ->with([
-                'user',
+                'user.roles',
                 'department',
                 'position',
             ])

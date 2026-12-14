@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Exceptions\ServiceException;
 use App\Http\Requests\EmployeeRequest;
 use App\Http\Requests\EmployeeRoleRequest;
+use App\Http\Requests\EmployeeStatusRequest;
 use App\Models\Employee;
 use App\Models\User;
 use App\Notifications\AccountActivationNotification;
@@ -53,6 +54,7 @@ class EmployeeController extends Controller
             'employees' => $employees,
             'departments' => $this->formOptionService->departmentOptions(),
             'positions' => $this->formOptionService->positionOptions(),
+            'roles' => Role::query()->where('guard_name', 'web')->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -258,7 +260,49 @@ class EmployeeController extends Controller
     public function updateRole(EmployeeRoleRequest $request, Employee $employee): RedirectResponse
     {
         try {
-            $this->roleService->assignToEmployee($employee, $request->validated('role'));
+            $this->roleService->assignToEmployee(
+                $employee,
+                $request->validated('role'),
+                $request->user()
+            );
+
+            return back()->with('success', __('common.messages.updated'));
+        } catch (Throwable $e) {
+            throw_if($e instanceof ServiceException, $e);
+            report($e);
+            return back()
+                ->withInput()
+                ->with('error', __('common.messages.update_failed'));
+        }
+    }
+
+    public function updateStatus(EmployeeStatusRequest $request, Employee $employee): RedirectResponse
+    {
+        try {
+            $status = UserStatus::from($request->validated('status'));
+            $user = $employee->user;
+
+            if ($user === null) {
+                return back()->with('error', __('common.messages.user_not_found'));
+            }
+
+            if ($user->is($request->user())) {
+                return back()->with('error', __('common.messages.cannot_change_own_account'));
+            }
+
+            if (! $user->status?->canTransitionTo($status)) {
+                return back()->with('error',__('common.messages.status_transition_invalid', [
+                    'from' => $user->status?->label(),
+                    'to' => $status->label(),
+                ]));
+            }
+
+            if ($status === UserStatus::ACTIVE && $user->activated_at === null) {
+                return back()->with('error', __('common.messages.account_not_activated_yet'));
+            }
+
+            $user->update(['status' => $status]);
+
             return back()->with('success', __('common.messages.updated'));
         } catch (Throwable $e) {
             report($e);

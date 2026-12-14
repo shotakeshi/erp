@@ -38,6 +38,13 @@
             </div><!--end card-->
         </div> <!-- end col -->
     </div>
+
+    @can('employees.edit')
+        @include('employees._status-modal')
+    @endcan
+    @can('roles.edit')
+        @include('employees._role-modal', ['employee' => null, 'currentRole' => null])
+    @endcan
 @endsection
 @push('css')
     <!-- Sweet Alert -->

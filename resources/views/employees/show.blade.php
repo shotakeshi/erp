@@ -146,17 +146,19 @@
                         <i class="fas fa-edit" aria-hidden="true"></i>
                         {{ __('site.employees.edit') }}
                     </a>
-                    @can('roles.edit')
-                        <button
-                            type="button"
-                            class="btn btn-sm btn-outline-primary btn-block mb-2"
-                            data-toggle="modal"
-                            data-target="#employee-role-modal"
-                        >
-                            <i class="fas fa-user-shield" aria-hidden="true"></i>
-                            {{ __('site.roles.assign') }}
-                        </button>
-                    @endcan
+                    @if (! $employee->user?->is(auth()->user()))
+                        @can('roles.edit')
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-primary btn-block mb-2"
+                                data-toggle="modal"
+                                data-target="#employee-role-modal"
+                            >
+                                <i class="fas fa-user-shield" aria-hidden="true"></i>
+                                {{ __('site.roles.assign') }}
+                            </button>
+                        @endcan
+                    @endif
                     <a href="{{ route('employees.index') }}" class="btn btn-sm btn-outline-gray btn-block">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i>
                         {{ __('site.employees.list') }}

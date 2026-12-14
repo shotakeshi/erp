@@ -53,6 +53,9 @@ return [
         'resend_activation_description' => '有効化リンクを再送信します。',
         'user_not_found' => 'ユーザーが見つかりません。',
         'account_not_active' => 'アカウントが有効化されていません。',
+        'account_not_activated_yet' => 'アカウントはまだ有効化されていません。従業員が有効化リンクから有効化する必要があります。',
+        'cannot_change_own_account' => '自分のアカウントのステータスやロールは変更できません。',
+        'status_transition_invalid' => ':from から :to へステータスを変更できません。',
         'password_reset_sent' => 'パスワード再設定リンクを送信しました。',
         'confirm_reset_password' => 'パスワード再設定の確認。',
         'reset_password_description' => 'パスワードを再設定します。',
@@ -91,6 +94,7 @@ return [
         'sign_in_here' => 'こちらからログイン',
         'reset_password_confirm' => 'パスワード再設定',
         'resend_activation' => '有効化リンクを再送信',
+        'change_status' => 'ステータス変更',
     ],
     'employee_picker' => [
         'search' => '従業員を検索...',

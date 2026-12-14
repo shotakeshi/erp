@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CoreRole;
 use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 
@@ -47,12 +48,16 @@ class RoleService extends BaseService
     /**
      * Gives the employee's user account exactly one role, replacing any role it had.
      */
-    public function assignToEmployee(Employee $employee, string $roleName): void
+    public function assignToEmployee(Employee $employee, string $roleName, User $actor): void
     {
         $user = $employee->user;
 
         if ($user === null) {
             $this->fail(__('common.messages.user_not_found'));
+        }
+
+        if ($user->is($actor)) {
+            $this->fail(__('common.messages.cannot_change_own_account'));
         }
 
         DB::transaction(fn () => $user->syncRoles([$roleName]));

@@ -27,7 +27,47 @@
                     class="dropdown-item"
             />
         @endif
-        <div class="dropdown-divider"></div>
-        <a class="dropdown-item" href="#">Separated link</a>
+        @if (! $employee->user?->is(auth()->user()))
+            @canany(['employees.edit', 'roles.edit'])
+                <div class="dropdown-divider"></div>
+            @endcanany
+            @can('employees.edit')
+                @php
+                    $allowedStatuses = collect(\App\Enums\UserStatus::cases())
+                        ->filter(fn ($status) => $employee->user->status?->canTransitionTo($status))
+                        ->reject(fn ($status) => $status === \App\Enums\UserStatus::ACTIVE && ! $employee->user->activated_at)
+                        ->map(fn ($status) => $status->value)
+                        ->implode(',');
+                @endphp
+                <button
+                    type="button"
+                    class="dropdown-item"
+                    data-toggle="modal"
+                    data-target="#employee-status-modal"
+                    data-action="{{ route('employees.status.update', $employee) }}"
+                    data-employee-id="{{ $employee->getKey() }}"
+                    data-employee="{{ $employee->full_name }}"
+                    data-statuses="{{ $allowedStatuses }}"
+                >
+                    <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                    {{ __('common.account.change_status') }}
+                </button>
+            @endcan
+            @can('roles.edit')
+                <button
+                    type="button"
+                    class="dropdown-item"
+                    data-toggle="modal"
+                    data-target="#employee-role-modal"
+                    data-action="{{ route('employees.role.update', $employee) }}"
+                    data-employee-id="{{ $employee->getKey() }}"
+                    data-employee="{{ $employee->full_name }}"
+                    data-role="{{ $employee->user->roles->first()?->name }}"
+                >
+                    <i class="fas fa-user-shield" aria-hidden="true"></i>
+                    {{ __('site.roles.assign') }}
+                </button>
+            @endcan
+        @endif
     </div>
 </div><!-- /btn-group -->

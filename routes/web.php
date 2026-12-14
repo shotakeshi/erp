@@ -51,6 +51,9 @@ Route::middleware('auth')->group(function () {
         Route::put('{employee}/role', [EmployeeController::class, 'updateRole'])
             ->middleware('permission:roles.edit')
             ->name('role.update');
+        Route::put('{employee}/status', [EmployeeController::class, 'updateStatus'])
+            ->middleware('permission:employees.edit')
+            ->name('status.update');
     });
 
     Route::prefix('teams')->name('teams.')->group(function () {
