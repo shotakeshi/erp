@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ActivityModule;
 use App\Enums\UserStatus;
+use App\Notifications\AccountPasswordResetLinkNotification;
 use App\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -110,6 +111,14 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return in_array($this->email, config('permission.super_admin_emails', []), true);
+    }
+
+    /**
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new AccountPasswordResetLinkNotification($token));
     }
 
     protected static function booted(): void

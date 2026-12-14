@@ -12,8 +12,7 @@ class AccountPasswordResetNotification extends Notification
 
     public function __construct(
         private readonly string $password,
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {
@@ -23,10 +22,12 @@ class AccountPasswordResetNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(__('mail.password_reset.subject'))
-            ->greeting(__('mail.password_reset.greeting', ['name' => $notifiable->name]))
-            ->line(__('mail.password_reset.description'))
-            ->line(__('mail.password_reset.password', ['password' => $this->password]))
-            ->line(__('mail.password_reset.warning'));
+            ->subject(__('mail.password_reset.subject', ['app' => config('app.name')]))
+            ->markdown('emails.account.password-reset', [
+                'name' => $notifiable->employee?->full_name ?? $notifiable->name,
+                'email' => $notifiable->email,
+                'password' => $this->password,
+                'url' => route('login'),
+            ]);
     }
 }

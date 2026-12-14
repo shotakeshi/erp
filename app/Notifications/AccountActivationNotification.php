@@ -2,8 +2,8 @@
 
 namespace App\Notifications;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -38,15 +38,18 @@ class AccountActivationNotification extends Notification
             'token' => $this->token,
         ]);
 
+        $expiresAt = $notifiable->activation_expires_at
+            ? Carbon::parse($notifiable->activation_expires_at)->format('H:i d/m/Y')
+            : null;
+
         return (new MailMessage)
-            ->subject(__('mail.account_activation.subject'))
-            ->greeting(__('mail.account_activation.greeting'))
-            ->line(__('mail.account_activation.description'))
-            ->action(
-                __('mail.account_activation.button'),
-                $url
-            )
-            ->line(__('mail.account_activation.expired'));
+            ->subject(__('mail.account_activation.subject', ['app' => config('app.name')]))
+            ->markdown('emails.account.activation', [
+                'name' => $notifiable->employee?->full_name ?? $notifiable->name,
+                'email' => $notifiable->email,
+                'url' => $url,
+                'expiresAt' => $expiresAt,
+            ]);
     }
 
     /**
