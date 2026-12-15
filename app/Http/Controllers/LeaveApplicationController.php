@@ -43,12 +43,16 @@ class LeaveApplicationController extends Controller
 
         $leaveTypes = LeaveType::query()->get();
         $user = $request->user();
+        $employees = $this->formOptionService->employeeOptions();
         return view('leave-applications.index', [
             'leaveApplications' => $this->leaveApplicationQuery->paginate($request->only(self::FILTER_KEYS), $user),
             'statusCounts' => $this->leaveApplicationQuery->statusCounts($user),
             'pendingMyApprovalCount' => $this->leaveApplicationQuery->awaitingApprovalCount($user),
             'mineCount' => $this->leaveApplicationQuery->submittedCount($user),
-            'employees' => $this->formOptionService->employeeOptions(),
+            'employees' => $employees,
+            'applicants' => $user->canApplyLeaveForOthers()
+                ? $employees
+                : $employees->where('id', $user->employee?->getKey())->values(),
             'teams' => $this->formOptionService->teamOptions(),
             'teamOptionsByEmployee' => $this->formOptionService->TeamOptionsByEmployee(),
             'leaveTypes' => $leaveTypes->where('is_active', true),
@@ -58,7 +62,7 @@ class LeaveApplicationController extends Controller
 
     public function store(LeaveApplicationRequest $request): RedirectResponse
     {
-        $this->leaveService->create($request->validated());
+        $this->leaveService->create($request->validated(), $request->user());
 
         return redirect()
             ->route('leave-applications.index')

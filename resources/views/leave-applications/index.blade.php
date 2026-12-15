@@ -74,7 +74,7 @@
                                 id="form-employee-id"
                                 name="employee_id"
                                 :label="__('site.leave_applications.employee')"
-                                :options="$employees"
+                                :options="$applicants"
                                 option-label="employee_id_full_name"
                                 :placeholder="__('site.leave_applications.select_employee')"
                                 required

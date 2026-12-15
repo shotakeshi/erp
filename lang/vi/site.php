@@ -410,6 +410,7 @@ return [
         'not_cancellable' => 'Chỉ có thể huỷ đơn đang chờ duyệt hoặc đã duyệt.',
         'not_pending' => 'Chỉ có thể xử lý đơn đang chờ duyệt.',
         'not_authorized' => 'Bạn không có quyền xử lý đơn nghỉ phép này.',
+        'apply_for_others_not_allowed' => 'Bạn không có quyền tạo đơn nghỉ phép cho nhân viên khác.',
         'team_changed' => 'Team trên đơn khác team hiện tại của nhân viên. Không thể duyệt đơn này.',
         'submitted_message' => 'Đã gửi đơn nghỉ phép.',
         'employee_not_active' => 'Nhân viên không còn hoạt động.',

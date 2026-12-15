@@ -410,6 +410,7 @@ return [
         'not_cancellable' => '承認待ちまたは承認済みの申請のみ取り消せます。',
         'not_pending' => '承認待ちの申請のみ処理できます。',
         'not_authorized' => 'この休暇申請を処理する権限がありません。',
+        'apply_for_others_not_allowed' => '他の社員の休暇申請を作成する権限がありません。',
         'team_changed' => '申請のチームが従業員の現在のチームと異なるため、承認できません。',
         'submitted_message' => '休暇申請を送信しました。',
         'employee_not_active' => 'この従業員は有効ではありません。',

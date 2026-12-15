@@ -32,9 +32,13 @@ class LeaveService extends BaseService
 {
     private const HALF_DAY = 0.5;
 
-    public function create(array $leave): LeaveApplication
+    public function create(array $leave, User $user): LeaveApplication
     {
-        return DB::transaction(function () use ($leave): LeaveApplication {
+        return DB::transaction(function () use ($leave, $user): LeaveApplication {
+            if (! $user->canApplyLeaveForOthers() && $user->employee?->getKey() !== (int) $leave['employee_id']) {
+                $this->fail(__('site.leave_applications.apply_for_others_not_allowed'));
+            }
+
             $employee = Employee::active()->find($leave['employee_id']);
             if ($employee === null) {
                 $this->fail(__('site.leave_applications.employee_not_active'));

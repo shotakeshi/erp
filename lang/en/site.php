@@ -410,6 +410,7 @@ return [
         'not_cancellable' => 'Only pending or approved leave requests can be cancelled.',
         'not_pending' => 'Only pending leave requests can be updated.',
         'not_authorized' => 'You are not allowed to process this leave request.',
+        'apply_for_others_not_allowed' => 'You are not allowed to apply for leave on behalf of another employee.',
         'team_changed' => 'The team on this request differs from the employee\'s current team. This request cannot be approved.',
         'submitted_message' => 'Leave request has been submitted.',
         'employee_not_active' => 'The employee is no longer active.',
