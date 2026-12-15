@@ -48,6 +48,10 @@ class PermissionSeeder extends Seeder
             'leave_balances.view',
         ],
         'Leader' => [
+            'employees.view',
+            'teams.view',
+            'teams.create',
+            'teams.edit',
             'employees.profile.view',
             'leave_applications.view',
             'leave_applications.create',
@@ -57,7 +61,7 @@ class PermissionSeeder extends Seeder
             'leave_applications.view_subordinates',
         ],
         'Employee' => [
-            'employees.profile.view',
+            'employees.view',
             'leave_applications.view',
             'leave_applications.create',
             'leave_applications.cancel',
