@@ -17,32 +17,40 @@ class LeaveApplicationQuery
 
     public function paginate(array $filters, User $user): LengthAwarePaginator
     {
+        $pendingMyApproval = $filters['pending_my_approval'] ?? null;
+        $mine = $filters['mine'] ?? null;
+
         return $this->leaveApplicationFilter
             ->apply(LeaveApplication::query(), $filters)
             ->when(
-                $filters['pending_my_approval'] ?? null,
+                $pendingMyApproval,
                 fn (Builder $query) => $query->awaitingApprovalBy($user)
             )
             ->when(
-                $filters['mine'] ?? null,
+                $mine,
                 fn (Builder $query) => $query->submittedBy($user)
             )
+            ->when(
+                ! $pendingMyApproval && ! $mine,
+                fn (Builder $query) => $query->visibleTo($user)
+            )
             ->with([
-                'employee:id,employee_id,first_name,last_name,avatar,email,reporting_manager_id',
-                'employee.reportingManager' => fn ($query) => $query->active()->select(['id', 'first_name', 'last_name']),
-                'team:id,name',
-                'leaveType:id,name,is_paid',
-                'approver:id,first_name,last_name',
-                'canceller:id,first_name,last_name',
+                'employee',
+                'employee.reportingManager',
+                'team',
+                'leaveType',
+                'approver',
+                'canceller',
             ])
             ->orderByDesc('created_at')
             ->paginate(20)
             ->withQueryString();
     }
 
-    public function statusCounts(): Collection
+    public function statusCounts(User $user): Collection
     {
         return LeaveApplication::query()
+            ->visibleTo($user)
             ->toBase()
             ->selectRaw('status, count(*) as count')
             ->groupBy('status')

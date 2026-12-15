@@ -9,6 +9,7 @@
     $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
     $isApproved = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
     $canApprove = $isPending && auth()->user()->can('approve', $leaveApplication);
+    $canReject = $isPending && auth()->user()->can('reject', $leaveApplication);
     $canCancel = ($isPending || $isApproved) && auth()->user()->can('cancel', $leaveApplication);
 @endphp
 
@@ -207,6 +208,8 @@
                             icon="fas fa-check"
                             class="btn btn-outline-success btn-block mb-2"
                         />
+                    @endif
+                    @if($canReject)
                         <button
                             type="button"
                             class="btn btn-outline-danger btn-block mb-2"
@@ -233,7 +236,7 @@
                             class="btn btn-outline-gray btn-block"
                         />
                     @endif
-                    @if(! $canApprove && ! $canCancel)
+                    @if(! $canApprove && ! $canReject && ! $canCancel)
                         <p class="text-muted mb-0">
                             {{ $isPending || $isApproved
                                 ? __('site.leave_applications.not_authorized')

@@ -374,7 +374,6 @@ return [
         'submit' => 'Gửi đơn',
         'period' => 'Thời gian',
         'status' => 'Trạng thái',
-        'all' => 'Tất cả',
         'pending_my_approval' => 'Chờ tôi duyệt',
         'mine' => 'Đơn của tôi',
         'search_placeholder' => 'Tìm theo tên, email hoặc mã nhân viên',
@@ -533,6 +532,8 @@ return [
             'approve' => 'Duyệt',
             'reject' => 'Từ chối',
             'cancel' => 'Hủy',
+            'view_subordinates' => 'Xem đơn nghỉ phép của nhân viên cấp dưới',
+            'view_all' => 'Xem tất cả đơn',
             'profile' => [
                 'view' => 'Xem hồ sơ người khác',
             ],

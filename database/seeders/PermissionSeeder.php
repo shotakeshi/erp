@@ -21,7 +21,7 @@ class PermissionSeeder extends Seeder
         'projects' => ['view', 'create', 'edit', 'delete'],
         'leave_types' => ['view', 'create', 'edit', 'delete'],
         'leave_policies' => ['view', 'create', 'edit', 'delete'],
-        'leave_applications' => ['view', 'create', 'approve', 'reject', 'cancel'],
+        'leave_applications' => ['view', 'create', 'approve', 'reject', 'cancel', 'view_subordinates', 'view_all'],
         'leave_balances' => ['view', 'edit'],
         'roles' => ['view', 'create', 'edit', 'delete'],
         'activity_logs' => ['view'],
@@ -44,12 +44,23 @@ class PermissionSeeder extends Seeder
             'leave_applications.approve',
             'leave_applications.reject',
             'leave_applications.cancel',
+            'leave_applications.view_all',
             'leave_balances.view',
+        ],
+        'Leader' => [
+            'employees.profile.view',
+            'leave_applications.view',
+            'leave_applications.create',
+            'leave_applications.approve',
+            'leave_applications.reject',
+            'leave_applications.cancel',
+            'leave_applications.view_subordinates',
         ],
         'Employee' => [
             'employees.profile.view',
             'leave_applications.view',
             'leave_applications.create',
+            'leave_applications.cancel',
         ],
     ];
 

@@ -123,7 +123,7 @@ class LeaveService extends BaseService
                 $this->fail(__('site.leave_applications.not_pending'));
             }
 
-            $this->authorizeAction($user, 'approve', $leaveApplication);
+            $this->authorizeAction($user, 'reject', $leaveApplication);
 
             $leaveApplication->update([
                 'status' => LeaveApplicationStatus::REJECTED,

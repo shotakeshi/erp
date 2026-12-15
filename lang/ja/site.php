@@ -374,7 +374,6 @@ return [
         'submit' => '申請する',
         'period' => '期間',
         'status' => 'ステータス',
-        'all' => 'すべて',
         'pending_my_approval' => '自分の承認待ち',
         'mine' => '自分の申請',
         'search_placeholder' => '従業員名・メール・社員コードで検索',
@@ -533,6 +532,8 @@ return [
             'approve' => '承認',
             'reject' => '却下',
             'cancel' => '取消',
+            'view_subordinates' => '部下の休暇申請閲覧',
+            'view_all' => '全申請閲覧',
             'profile' => [
                 'view' => '他の社員のプロフィール閲覧',
             ],

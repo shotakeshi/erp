@@ -9,32 +9,69 @@ use App\Models\User;
 
 class LeaveApplicationPolicy
 {
-    public function approve(User $user, LeaveApplication $leaveApplication): bool
+    public function viewAny(User $user): bool
     {
-        $approver = $user->employee;
-
-        if ($user->status !== UserStatus::ACTIVE || $approver === null) {
-            return false;
-        }
-
-        if ($user->canApproveAllLeave()) {
-            return true;
-        }
-
-        return $approver->getKey() !== $leaveApplication->employee_id
-            && $leaveApplication->employee->reporting_manager_id === $approver->getKey();
+        return $user->can('leave_applications.view');
     }
 
     /**
-     * Applicants withdraw their own pending application; cancelling an approved one
-     * refunds the balance, so it needs the same permission as approving it.
+     * Người dùng được xem các đơn nghỉ phép trong phạm vi dữ liệu được phép truy cập
+     * (LeaveApplication::visibleTo())
+     * và các đơn đang chờ xử lý mà họ có quyền phê duyệt hoặc từ chối.
      */
-    public function cancel(User $user, LeaveApplication $leaveApplication): bool
+    public function view(User $user, LeaveApplication $leaveApplication): bool
     {
-        if ($leaveApplication->status === LeaveApplicationStatus::PENDING) {
-            return $user->employee?->getKey() === $leaveApplication->employee_id;
+        if (! $this->viewAny($user)) {
+            return false;
         }
 
-        return $this->approve($user, $leaveApplication);
+        return LeaveApplication::query()->visibleTo($user)->whereKey($leaveApplication->getKey())->exists()
+            || $this->approve($user, $leaveApplication)
+            || $this->reject($user, $leaveApplication);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->can('leave_applications.create');
+    }
+
+    public function approve(User $user, LeaveApplication $leaveApplication): bool
+    {
+        return $user->can('leave_applications.approve') && $this->decides($user, $leaveApplication);
+    }
+
+    public function reject(User $user, LeaveApplication $leaveApplication): bool
+    {
+        return $user->can('leave_applications.reject') && $this->decides($user, $leaveApplication);
+    }
+
+    public function cancel(User $user, LeaveApplication $leaveApplication): bool
+    {
+        if (! $user->can('leave_applications.cancel')) {
+            return false;
+        }
+
+        return match ($leaveApplication->status) {
+            LeaveApplicationStatus::PENDING => $user->employee?->getKey() === $leaveApplication->employee_id,
+            LeaveApplicationStatus::APPROVED => $user->canApproveAllLeave(),
+            default => false,
+        };
+    }
+
+    /**
+     * có thể duyệt hoặc từ chối đơn đang chờ xử lý của nhân viên báo cáo trực tiếp cho mình,
+     * nhưng không được duyệt đơn của chính mình.
+     */
+    private function decides(User $user, LeaveApplication $leaveApplication): bool
+    {
+        $approver = $user->employee;
+        if ($leaveApplication->status !== LeaveApplicationStatus::PENDING
+            || $approver === null
+            || $approver->getKey() === $leaveApplication->employee_id) {
+            return false;
+        }
+
+        return $user->canApproveAllLeave()
+            || $leaveApplication->employee->reporting_manager_id === $approver->getKey();
     }
 }

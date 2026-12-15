@@ -75,32 +75,84 @@ class LeaveApplication extends Model
     }
 
     /**
-     * Pending applications the user may approve: all of them for users who can approve all leave,
-     * otherwise those of their direct reports, excluding their own.
-     * Inactive users and users without an employee record may approve none.
+     * Người dùng có thể xem danh sách đơn nghỉ phép theo các quy tắc sau:
+     *
+     * - Super Admin và người có quyền `leave_applications.view_all`:
+     *   Được xem tất cả đơn nghỉ phép.
+     *
+     * - Người có quyền `leave_applications.view_subordinates`:
+     *   Được xem đơn nghỉ phép của chính mình và các nhân viên
+     *   báo cáo trực tiếp cho mình (dựa trên `employees.reporting_manager_id`).
+     *
+     * - Những người dùng còn lại:
+     *   Chỉ được xem đơn nghỉ phép của chính mình.
+     *
+     * - Người dùng không có hồ sơ nhân viên (employee record):
+     *   Không được xem đơn nghỉ phép nào, trừ khi có quyền xem tất cả.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isSuperAdmin() || $user->can('leave_applications.view_all')) {
+            return $query;
+        }
+
+        $employee = $user->employee;
+        if ($employee === null) {
+            return $query->whereKey([]);
+        }
+
+        if (! $user->can('leave_applications.view_subordinates')) {
+            return $query->where('employee_id', $employee->getKey());
+        }
+
+        return $query->where(fn (Builder $query) => $query
+            ->where('employee_id', $employee->getKey())
+            ->orWhereHas(
+                'employee',
+                fn (Builder $query) => $query->where('reporting_manager_id', $employee->getKey())
+            ));
+    }
+
+    /**
+     * Người dùng có thể duyệt các đơn nghỉ phép đang ở trạng thái Pending:
+     *
+     * - Người có quyền duyệt tất cả đơn nghỉ phép:
+     *   Được duyệt tất cả đơn Pending, ngoại trừ đơn do chính mình tạo.
+     *
+     * - Những người còn lại có quyền `leave_applications.approve`:
+     *   Chỉ được duyệt đơn Pending của các nhân viên báo cáo trực tiếp cho mình
+     *   (dựa trên `employees.reporting_manager_id`).
+     *
+     * - Không ai được duyệt đơn nghỉ phép do chính mình tạo.
+     *
+     * - Các trường hợp không được phép duyệt bất kỳ đơn nào:
+     *   + Tài khoản không hoạt động
+     *   + Người dùng không có hồ sơ nhân viên
+     *   + Người dùng không có quyền `leave_applications.approve`.
      */
     public function scopeAwaitingApprovalBy(Builder $query, User $user): Builder
     {
         $approver = $user->employee;
-
-        if ($user->status !== UserStatus::ACTIVE || $approver === null) {
+        if ($approver === null
+            || ! $user->can('leave_applications.approve'))
+        {
             return $query->whereKey([]);
         }
 
         return $query
             ->where('status', LeaveApplicationStatus::PENDING)
-            ->when(! $user->canApproveAllLeave(), fn (Builder $query) => $query
-                ->where('employee_id', '!=', $approver->getKey())
-                ->whereHas(
+            ->where('employee_id', '!=', $approver->getKey())
+            ->when(! $user->canApproveAllLeave(),
+                fn (Builder $query) => $query->whereHas(
                     'employee',
                     fn (Builder $query) => $query->where('reporting_manager_id', $approver->getKey())
-                ));
+                )
+            );
     }
 
     public function scopeSubmittedBy(Builder $query, User $user): Builder
     {
         $employee = $user->employee;
-
         if ($employee === null) {
             return $query->whereKey([]);
         }

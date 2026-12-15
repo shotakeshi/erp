@@ -17,6 +17,7 @@
                     $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
                     $isApproved = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
                     $canApprove = $isPending && auth()->user()->can('approve', $leaveApplication);
+                    $canReject = $isPending && auth()->user()->can('reject', $leaveApplication);
                     $canCancel = ($isPending || $isApproved) && auth()->user()->can('cancel', $leaveApplication);
                     $reportingManager = $leaveApplication->employee->reportingManager;
                     $processedBy = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::CANCELLED
@@ -120,7 +121,7 @@
                         >
                             <i class="fas fa-eye" aria-hidden="true"></i>
                         </a>
-                        @if($canApprove || $canCancel)
+                        @if($canApprove || $canReject || $canCancel)
                             <div class="btn-group">
                                 <button
                                     type="button"
@@ -144,6 +145,8 @@
                                             icon="fas fa-check text-success"
                                             class="dropdown-item"
                                         />
+                                    @endif
+                                    @if($canReject)
                                         <button
                                             type="button"
                                             class="dropdown-item"

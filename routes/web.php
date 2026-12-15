@@ -16,6 +16,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TeamAssignmentController;
 use App\Http\Controllers\TeamController;
+use App\Models\LeaveApplication;
 use App\Services\LocationService;
 use Illuminate\Support\Facades\Route;
 
@@ -139,19 +140,29 @@ Route::middleware('auth')->group(function () {
         ->middlewareFor('store', 'permission:leave_types.create')
         ->middlewareFor(['edit', 'update'], 'permission:leave_types.edit')
         ->middlewareFor('destroy', 'permission:leave_types.delete');
+
     Route::resource('leave-policies', LeavePolicyController::class)
         ->except(['create', 'show'])
         ->middlewareFor('index', 'permission:leave_policies.view')
         ->middlewareFor('store', 'permission:leave_policies.create')
         ->middlewareFor(['edit', 'update'], 'permission:leave_policies.edit')
         ->middlewareFor('destroy', 'permission:leave_policies.delete');
-    Route::resource('leave-applications', LeaveApplicationController::class)->only(['index', 'store', 'show']);
+
+    Route::resource('leave-applications', LeaveApplicationController::class)
+        ->only(['index', 'store', 'show'])
+        ->middlewareFor('index', 'can:viewAny,'.LeaveApplication::class)
+        ->middlewareFor('store', 'can:create,'.LeaveApplication::class)
+        ->middlewareFor('show', 'can:view,leave_application');
+
     Route::patch('leave-applications/{leaveApplication}/approve', [LeaveApplicationController::class, 'approve'])
         ->name('leave-applications.approve');
+
     Route::patch('leave-applications/{leaveApplication}/reject', [LeaveApplicationController::class, 'reject'])
         ->name('leave-applications.reject');
+
     Route::patch('leave-applications/{leaveApplication}/cancel', [LeaveApplicationController::class, 'cancel'])
         ->name('leave-applications.cancel');
+
     Route::resource('leave-balances', LeaveBalanceController::class)
         ->only(['index', 'show', 'edit', 'update'])
         ->parameters(['leave-balances' => 'employee'])

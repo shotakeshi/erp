@@ -374,7 +374,6 @@ return [
         'submit' => 'Submit Request',
         'period' => 'Period',
         'status' => 'Status',
-        'all' => 'All',
         'pending_my_approval' => 'Pending My Approval',
         'mine' => 'My Applications',
         'search_placeholder' => 'Search by employee name, email or code',
@@ -533,6 +532,8 @@ return [
             'approve' => 'Approve',
             'reject' => 'Reject',
             'cancel' => 'Cancel',
+            'view_subordinates' => 'View subordinates',
+            'view_all' => 'View all applications',
             'profile' => [
                 'view' => 'View other profiles',
             ],

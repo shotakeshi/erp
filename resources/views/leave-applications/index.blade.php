@@ -28,16 +28,18 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6">
-                            <button
-                                type="button"
-                                class="btn btn-outline-primary waves-effect waves-light mr-2 btn-sm"
-                                data-toggle="collapse"
-                                data-target="#apply-leave"
-                                aria-controls="apply-leave"
-                                aria-expanded="{{ $applyLeaveHasErrors }}"
-                            >
-                                <i class="fas fa-plus mr-1" aria-hidden="true"></i> {{ __('site.leave_applications.apply') }}
-                            </button>
+                            @can('create', \App\Models\LeaveApplication::class)
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary waves-effect waves-light mr-2 btn-sm"
+                                    data-toggle="collapse"
+                                    data-target="#apply-leave"
+                                    aria-controls="apply-leave"
+                                    aria-expanded="{{ $applyLeaveHasErrors }}"
+                                >
+                                    <i class="fas fa-plus mr-1" aria-hidden="true"></i> {{ __('site.leave_applications.apply') }}
+                                </button>
+                            @endcan
                         </div>
                         <div class="col-lg-6 text-lg-right mt-2 mt-lg-0">
                             @can('leave_types.view')
