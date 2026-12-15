@@ -8,6 +8,18 @@ return [
     'people' => 'People',
     'select' => 'Select',
     'password' => 'Password',
+    'dashboard_page' => [
+        'overview' => 'Workforce overview',
+        'total_employees' => 'Total employees',
+        'active_employees' => 'Active',
+        'on_leave_employees' => 'On leave',
+        'terminated_employees' => 'Terminated',
+        'leave_today' => 'Employees on leave today',
+        'no_team' => 'No team',
+        'people_count' => ':count person|:count people',
+        'leave_today_total' => 'Total employees on leave today: :count',
+        'leave_today_empty' => 'Nobody is on leave today.',
+    ],
     'employees' => [
         'title' => 'Employees',
         'list' => 'List of Employees',

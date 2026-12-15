@@ -8,6 +8,18 @@ return [
     'people' => 'Nhân sự',
     'select' => 'Chọn',
     'password' => 'Mật khẩu',
+    'dashboard_page' => [
+        'overview' => 'Tổng quan nhân sự',
+        'total_employees' => 'Tổng nhân viên',
+        'active_employees' => 'Đang làm việc',
+        'on_leave_employees' => 'Nghỉ dài hạn',
+        'terminated_employees' => 'Đã nghỉ việc',
+        'leave_today' => 'Nhân viên nghỉ phép hôm nay',
+        'no_team' => 'Chưa có team',
+        'people_count' => ':count người',
+        'leave_today_total' => 'Tổng số nhân viên nghỉ hôm nay: :count',
+        'leave_today_empty' => 'Hôm nay không có nhân viên nghỉ.',
+    ],
     'employees' => [
         'title' => 'Nhân viên',
         'list' => 'Danh sách nhân viên',

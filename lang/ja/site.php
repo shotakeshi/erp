@@ -8,6 +8,18 @@ return [
     'people' => '従業員',
     'select' => '選択',
     'password' => 'パスワード',
+    'dashboard_page' => [
+        'overview' => '人員の概要',
+        'total_employees' => '従業員総数',
+        'active_employees' => '在職中',
+        'on_leave_employees' => '長期休職中',
+        'terminated_employees' => '退職済み',
+        'leave_today' => '本日の休暇取得者',
+        'no_team' => 'チームなし',
+        'people_count' => ':count名',
+        'leave_today_total' => '本日の休暇取得者数: :count名',
+        'leave_today_empty' => '本日休暇を取得している従業員はいません。',
+    ],
     'employees' => [
         'title' => '従業員',
         'list' => '従業員一覧',
