@@ -14,12 +14,14 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-lg-6">
-                            <x-action-button
-                                    icon="fas fa-plus"
-                                    type="primary"
-                                    :href="route('positions.create')">
-                                {{ __('common.button.add') . ' ' .  __('site.positions.title') }}
-                            </x-action-button>
+                            @can('positions.create')
+                                <x-action-button
+                                        icon="fas fa-plus"
+                                        type="primary"
+                                        :href="route('positions.create')">
+                                    {{ __('common.button.add') . ' ' .  __('site.positions.title') }}
+                                </x-action-button>
+                            @endcan
                         </div>
                         <div class="col-lg-3"></div>
                         <div class="col-lg-3">

@@ -14,13 +14,15 @@
         <div class="card">
             <div class="card-body text-center text-muted">
                 <p class="mb-3">{{ __('site.leave_balances.no_leave_types') }}</p>
-                <x-action-button
-                    :href="route('leave-types.index')"
-                    type="gray"
-                    icon="fas fa-tags"
-                >
-                    {{ __('site.leave_types.title') }}
-                </x-action-button>
+                @can('leave_types.view')
+                    <x-action-button
+                        :href="route('leave-types.index')"
+                        type="gray"
+                        icon="fas fa-tags"
+                    >
+                        {{ __('site.leave_types.title') }}
+                    </x-action-button>
+                @endcan
             </div>
         </div>
     @else
@@ -113,13 +115,15 @@
                                                     {{ __('site.leave_balances.view_history') }}
                                                 </x-action-button>
                                             </div>
-                                            <x-action-button
-                                                :href="route('leave-balances.edit', [$employee, 'year' => $year])"
-                                                type="warning"
-                                                icon="fas fa-edit"
-                                            >
-                                                {{ __('site.leave_balances.adjust') }}
-                                            </x-action-button>
+                                            @can('leave_balances.edit')
+                                                <x-action-button
+                                                    :href="route('leave-balances.edit', [$employee, 'year' => $year])"
+                                                    type="warning"
+                                                    icon="fas fa-edit"
+                                                >
+                                                    {{ __('site.leave_balances.adjust') }}
+                                                </x-action-button>
+                                            @endcan
                                         </div>
                                     </td>
                                 </tr>

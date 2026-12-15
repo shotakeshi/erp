@@ -48,11 +48,11 @@
                 </a>
             </li>
         </ul>
-        @unless ($team->trashed())
+        @if (! $team->trashed() && auth()->user()->can('teams.edit'))
             <a href="{{ route('teams.edit', $team) }}" class="btn btn-sm btn-outline-warning ml-auto flex-shrink-0">
                 <i class="fas fa-edit mr-1" aria-hidden="true"></i>
                 {{ __('site.teams.edit') }}
             </a>
-        @endunless
+        @endif
     </div>
 </div>

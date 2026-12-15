@@ -40,9 +40,11 @@
                             </button>
                         </div>
                         <div class="col-lg-6 text-lg-right mt-2 mt-lg-0">
-                            <a href="{{ route('leave-types.index') }}" class="btn btn-outline-gray">
-                                <i class="fas fa-tags" aria-hidden="true"></i> {{ __('site.leave_types.title') }}
-                            </a>
+                            @can('leave_types.view')
+                                <a href="{{ route('leave-types.index') }}" class="btn btn-outline-gray">
+                                    <i class="fas fa-tags" aria-hidden="true"></i> {{ __('site.leave_types.title') }}
+                                </a>
+                            @endcan
                         </div>
                     </div>
                     @include('leave-applications._filter', ['action' => route('leave-applications.index')])

@@ -3,6 +3,7 @@
         @php
             $employee = $assignment->employee;
             $employeeIsDeleted = $employee->trashed();
+            $canViewEmployee = !$employeeIsDeleted && auth()->user()->can('view', $employee);
         @endphp
 
         <div class="col-sm-6 col-lg-3">
@@ -23,26 +24,28 @@
                             </a>
                             <div class="dropdown-menu dropdown-menu-right"
                                  aria-labelledby="team-actions-{{ $assignment->id }}">
-                                @if (! $employeeIsDeleted)
+                                @if ($canViewEmployee)
                                     <a class="dropdown-item text-gray"
                                        href="{{ route('employees.show', $employee) }}">
                                         {{ __('common.button.view') }}
                                     </a>
                                 @endif
-                                <a
-                                    type="button"
-                                    class="dropdown-item text-danger"
-                                    data-toggle="modal"
-                                    data-target="#remove-assignment-modal"
-                                    data-assignment-action="{{ route('teams.assignments.destroy', [$team, $employee]) }}"
-                                    data-employee-id="{{ $employee->id }}"
-                                    data-start-date="{{ $assignment->start_date->toDateString() }}"
-                                    data-assignment-description="{{ __('site.teams.remove_member_confirmation', ['employee' => $employee->full_name]) }}"
-                                    title="{{ __('site.teams.remove_member_title') }}"
-                                    aria-label="{{ __('site.teams.remove') }}"
-                                >
-                                    {{ __('site.teams.remove') }}
-                                </a>
+                                @can('teams.members.manage')
+                                    <a
+                                        type="button"
+                                        class="dropdown-item text-danger"
+                                        data-toggle="modal"
+                                        data-target="#remove-assignment-modal"
+                                        data-assignment-action="{{ route('teams.assignments.destroy', [$team, $employee]) }}"
+                                        data-employee-id="{{ $employee->id }}"
+                                        data-start-date="{{ $assignment->start_date->toDateString() }}"
+                                        data-assignment-description="{{ __('site.teams.remove_member_confirmation', ['employee' => $employee->full_name]) }}"
+                                        title="{{ __('site.teams.remove_member_title') }}"
+                                        aria-label="{{ __('site.teams.remove') }}"
+                                    >
+                                        {{ __('site.teams.remove') }}
+                                    </a>
+                                @endcan
                             </div>
                         </div>
                     </div>
@@ -54,17 +57,17 @@
                     >
 
                     <h5 class="client-name mb-2">
-                        @if ($employeeIsDeleted)
-                            <span>{{ $employee->full_name }}</span>
-                        @else
-                            <a href="{{ route('employees.edit', $employee) }}" class="text-primary">
+                        @if ($canViewEmployee)
+                            <a href="{{ route('employees.show', $employee) }}" class="text-primary">
                                 {{ $employee->full_name }}
                             </a>
+                        @else
+                            <span>{{ $employee->full_name }}</span>
                         @endif
                     </h5>
 
                     <p class="font-12 text-muted mb-2">
-                        @if ($employeeIsDeleted)
+                        @if ($employeeIsDeleted || auth()->user()->cannot('teams.members.manage'))
                             {{ $assignment->role }}
                         @else
                             <x-form.editable
@@ -82,10 +85,12 @@
                             <i class="fas fa-envelope text-info mr-1" aria-hidden="true"></i>
                             {{ $employee->email }}
                         </div>
-                        <div>
-                            <i class="fas fa-phone text-info mr-1" aria-hidden="true"></i>
-                            {{ format_phone($employee->phone) ?: '-' }}
-                        </div>
+                        @can('viewSensitive', $employee)
+                            <div>
+                                <i class="fas fa-phone text-info mr-1" aria-hidden="true"></i>
+                                {{ format_phone($employee->phone) ?: '-' }}
+                            </div>
+                        @endcan
                     </div>
 
                     @if ($employeeIsDeleted)

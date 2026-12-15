@@ -41,16 +41,20 @@
                         – {{ $leavePolicy->effective_to?->format('d/m/Y') ?? '-' }}
                     </td>
                     <td class="text-center text-nowrap">
-                        <a
-                            style="width: 34px; height: 34px"
-                            href="{{ route('leave-policies.edit', $leavePolicy) }}"
-                            class="btn btn-sm btn-outline-warning"
-                            aria-label="{{ __('common.button.edit') }}"
-                            title="{{ __('common.button.edit') }}"
-                        >
-                            <i class="fas fa-edit" aria-hidden="true"></i>
-                        </a>
-                        <x-form.delete-button :action="route('leave-policies.destroy', $leavePolicy)" />
+                        @can('leave_policies.edit')
+                            <a
+                                style="width: 34px; height: 34px"
+                                href="{{ route('leave-policies.edit', $leavePolicy) }}"
+                                class="btn btn-sm btn-outline-warning"
+                                aria-label="{{ __('common.button.edit') }}"
+                                title="{{ __('common.button.edit') }}"
+                            >
+                                <i class="fas fa-edit" aria-hidden="true"></i>
+                            </a>
+                        @endcan
+                        @can('leave_policies.delete')
+                            <x-form.delete-button :action="route('leave-policies.destroy', $leavePolicy)" />
+                        @endcan
                     </td>
                 </tr>
             @empty

@@ -12,12 +12,14 @@
         <div class="col-lg-8 mx-auto">
             <div class="card">
                 <div class="card-body">
-                    <x-action-button
-                            icon="fas fa-plus"
-                            type="primary"
-                            :href="route('departments.create')">
-                        {{ __('common.button.add') . ' ' .  __('site.departments.title') }}
-                    </x-action-button>
+                    @can('departments.create')
+                        <x-action-button
+                                icon="fas fa-plus"
+                                type="primary"
+                                :href="route('departments.create')">
+                            {{ __('common.button.add') . ' ' .  __('site.departments.title') }}
+                        </x-action-button>
+                    @endcan
                     @include('departments._table', ['departments', $departments])
                 </div><!--end card-body-->
             </div><!--end card-->

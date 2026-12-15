@@ -17,7 +17,7 @@ class PermissionSeeder extends Seeder
         'employees' => ['view', 'profile.view', 'sensitive.view', 'create', 'edit', 'delete'],
         'departments' => ['view', 'create', 'edit', 'delete'],
         'positions' => ['view', 'create', 'edit', 'delete'],
-        'teams' => ['view', 'create', 'edit', 'delete'],
+        'teams' => ['view', 'create', 'edit', 'delete', 'members.manage'],
         'projects' => ['view', 'create', 'edit', 'delete'],
         'leave_types' => ['view', 'create', 'edit', 'delete'],
         'leave_policies' => ['view', 'create', 'edit', 'delete'],
@@ -37,6 +37,7 @@ class PermissionSeeder extends Seeder
             'departments.view',
             'positions.view',
             'teams.view',
+            'teams.members.manage',
             'projects.view',
             'leave_applications.view',
             'leave_applications.create',
@@ -49,7 +50,6 @@ class PermissionSeeder extends Seeder
             'employees.profile.view',
             'leave_applications.view',
             'leave_applications.create',
-            'leave_balances.view',
         ],
     ];
 

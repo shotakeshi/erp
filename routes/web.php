@@ -95,29 +95,56 @@ Route::middleware('auth')->group(function () {
 //    });
 
     Route::prefix('teams')->name('teams.')->group(function () {
-        Route::get('employee-options', [TeamAssignmentController::class, 'employeeOptions'])->name('employee-options');
-        Route::get('trash', [TeamController::class, 'trash'])->name('trash');
-        Route::post('{team}/restore', [TeamController::class, 'restore'])->withTrashed()->name('restore');
+        Route::get('employee-options', [TeamAssignmentController::class, 'employeeOptions'])
+            ->middleware('permission:teams.create')
+            ->name('employee-options');
+        Route::get('trash', [TeamController::class, 'trash'])
+            ->middleware('permission:teams.view')
+            ->name('trash');
+        Route::post('{team}/restore', [TeamController::class, 'restore'])
+            ->withTrashed()
+            ->middleware('permission:teams.delete')
+            ->name('restore');
     });
 
-    Route::resource('teams', TeamController::class)->withTrashed(['show']);
+    Route::resource('teams', TeamController::class)
+        ->withTrashed(['show'])
+        ->middlewareFor(['index', 'show'], 'permission:teams.view')
+        ->middlewareFor(['create', 'store'], 'permission:teams.create')
+        ->middlewareFor(['edit', 'update'], 'permission:teams.edit')
+        ->middlewareFor('destroy', 'permission:teams.delete');
 
-    Route::prefix('teams/{team}')->name('teams.')->group(function () {
+    Route::prefix('teams/{team}')->name('teams.')->middleware('permission:teams.members.manage')->group(function () {
         Route::get('employee-options', [TeamAssignmentController::class, 'employeeOptions'])->name('assignments.employee-options');
         Route::post('assignments', [TeamAssignmentController::class, 'store'])->name('assignments.store');
         Route::put('assignments/{employee}', [TeamAssignmentController::class, 'update'])->name('assignments.update');
         Route::delete('assignments/{employee}', [TeamAssignmentController::class, 'destroy'])->withTrashed()->name('assignments.destroy');
     });
 
-    Route::resources(
-        [
-            'departments' => DepartmentController::class,
-            'positions' => PositionController::class,
-        ]
-    );
+    Route::resource('departments', DepartmentController::class)
+        ->middlewareFor(['index', 'show'], 'permission:departments.view')
+        ->middlewareFor(['create', 'store'], 'permission:departments.create')
+        ->middlewareFor(['edit', 'update'], 'permission:departments.edit')
+        ->middlewareFor('destroy', 'permission:departments.delete');
 
-    Route::resource('leave-types', LeaveTypeController::class)->except(['create', 'show']);
-    Route::resource('leave-policies', LeavePolicyController::class)->except(['create', 'show']);
+    Route::resource('positions', PositionController::class)
+        ->middlewareFor(['index', 'show'], 'permission:positions.view')
+        ->middlewareFor(['create', 'store'], 'permission:positions.create')
+        ->middlewareFor(['edit', 'update'], 'permission:positions.edit')
+        ->middlewareFor('destroy', 'permission:positions.delete');
+
+    Route::resource('leave-types', LeaveTypeController::class)
+        ->except(['create', 'show'])
+        ->middlewareFor('index', 'permission:leave_types.view')
+        ->middlewareFor('store', 'permission:leave_types.create')
+        ->middlewareFor(['edit', 'update'], 'permission:leave_types.edit')
+        ->middlewareFor('destroy', 'permission:leave_types.delete');
+    Route::resource('leave-policies', LeavePolicyController::class)
+        ->except(['create', 'show'])
+        ->middlewareFor('index', 'permission:leave_policies.view')
+        ->middlewareFor('store', 'permission:leave_policies.create')
+        ->middlewareFor(['edit', 'update'], 'permission:leave_policies.edit')
+        ->middlewareFor('destroy', 'permission:leave_policies.delete');
     Route::resource('leave-applications', LeaveApplicationController::class)->only(['index', 'store', 'show']);
     Route::patch('leave-applications/{leaveApplication}/approve', [LeaveApplicationController::class, 'approve'])
         ->name('leave-applications.approve');
@@ -127,7 +154,9 @@ Route::middleware('auth')->group(function () {
         ->name('leave-applications.cancel');
     Route::resource('leave-balances', LeaveBalanceController::class)
         ->only(['index', 'show', 'edit', 'update'])
-        ->parameters(['leave-balances' => 'employee']);
+        ->parameters(['leave-balances' => 'employee'])
+        ->middlewareFor(['index', 'show'], 'permission:leave_balances.view')
+        ->middlewareFor(['edit', 'update'], 'permission:leave_balances.edit');
 
     Route::resource('roles', RoleController::class)
         ->except(['show'])

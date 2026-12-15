@@ -45,7 +45,7 @@
                     </div>
                 </div>
                 <div class="col-md-6 mt-3 mt-md-0 text-md-right">
-                    @if(! $isEditing && $leaveTypes->isNotEmpty())
+                    @if(! $isEditing && $leaveTypes->isNotEmpty() && auth()->user()->can('leave_balances.edit'))
                         <x-action-button
                             :href="route('leave-balances.edit', [$employee, 'year' => $year])"
                             type="warning"

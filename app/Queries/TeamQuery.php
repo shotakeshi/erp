@@ -165,7 +165,8 @@ class TeamQuery
                 'ended_by',
             ])
             ->with(
-                'employee:id,first_name,last_name,avatar,email,deleted_at',
+                'employee:id,user_id,first_name,last_name,avatar,email,deleted_at',
+                'employee.user:id,email',
                 'createdBy:id,name',
                 'endedBy:id,name',
             )
@@ -182,6 +183,7 @@ class TeamQuery
     {
         $columns = [
             'id',
+            'user_id',
             'avatar',
             'email',
             'phone',
@@ -196,6 +198,7 @@ class TeamQuery
         return [
             'employee' => fn (Relation $query) => $query
                 ->select($columns)->with([
+                    'user:id,email',
                     'department:id,name',
                     'position:id,name',
                 ]),

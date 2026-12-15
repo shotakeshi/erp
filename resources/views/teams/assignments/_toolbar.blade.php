@@ -66,15 +66,17 @@
                     >
                         <i class="fas fa-list" aria-hidden="true"></i>
                     </a>
-                    <button
-                        type="button"
-                        class="btn btn-sm btn-outline-primary"
-                        data-toggle="modal"
-                        data-target="#add-assignment-modal"
-                    >
-                        <i class="fas fa-plus mr-1" aria-hidden="true"></i>
-                        {{ __('site.teams.add_members') }}
-                    </button>
+                    @can('teams.members.manage')
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            data-toggle="modal"
+                            data-target="#add-assignment-modal"
+                        >
+                            <i class="fas fa-plus mr-1" aria-hidden="true"></i>
+                            {{ __('site.teams.add_members') }}
+                        </button>
+                    @endcan
                 </div>
             </div>
         </div>

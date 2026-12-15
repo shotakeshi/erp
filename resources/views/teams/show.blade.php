@@ -48,7 +48,7 @@
         </div>
     </div>
 
-    @unless ($team->trashed())
+    @if (! $team->trashed() && auth()->user()->can('teams.members.manage'))
         <x-remove-assignment-modal
             :owner="$team"
             :assignments="$assignments->getCollection()"
@@ -63,7 +63,7 @@
             :action="route('teams.assignments.store', $team)"
             :initial-employees="$initialEmployees"
         />
-    @endunless
+    @endif
 @endsection
 
 @push('css')

@@ -14,13 +14,17 @@
                 <i class="fas fa-arrow-left"></i> {{ __('site.departments.back_to_department') }}
             </a>
             <div class="float-right">
-                <a href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-warning">
-                    <i class="fas fa-edit"></i> {{ __('site.departments.edit') }}
-                </a>
-                <x-form.delete-button
-                    :action="route('departments.destroy',$department)"
-                    title="{{ __('site.departments.delete') }}"
-                />
+                @can('departments.edit')
+                    <a href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-warning">
+                        <i class="fas fa-edit"></i> {{ __('site.departments.edit') }}
+                    </a>
+                @endcan
+                @can('departments.delete')
+                    <x-form.delete-button
+                        :action="route('departments.destroy',$department)"
+                        title="{{ __('site.departments.delete') }}"
+                    />
+                @endcan
             </div>
             <div class="card mt-3">
                 <div class="card-header">

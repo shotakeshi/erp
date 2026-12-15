@@ -24,20 +24,24 @@
                         <a class="dropdown-item text-gray" href="{{ route('teams.show', $team) }}">
                             {{ __('common.button.view') }}
                         </a>
-                        <a class="dropdown-item text-warning" href="{{ route('teams.edit', $team) }}">
-                            {{ __('common.button.edit') }}
-                        </a>
-                        <x-form.confirm-button
-                            :action="route('teams.destroy', $team)"
-                            method="DELETE"
-                            title="{{ __('site.teams.delete_confirmation_title') }}"
-                            text="{{ __('site.teams.delete_confirmation') }}"
-                            confirm-text="{{ __('site.teams.archive') }}"
-                            cancel-text="{{ __('common.button.cancel') }}"
-                            icon=""
-                            class="dropdown-item text-danger"
-                            label="{{ __('site.teams.archive') }}"
-                        />
+                        @can('teams.edit')
+                            <a class="dropdown-item text-warning" href="{{ route('teams.edit', $team) }}">
+                                {{ __('common.button.edit') }}
+                            </a>
+                        @endcan
+                        @can('teams.delete')
+                            <x-form.confirm-button
+                                :action="route('teams.destroy', $team)"
+                                method="DELETE"
+                                title="{{ __('site.teams.delete_confirmation_title') }}"
+                                text="{{ __('site.teams.delete_confirmation') }}"
+                                confirm-text="{{ __('site.teams.archive') }}"
+                                cancel-text="{{ __('common.button.cancel') }}"
+                                icon=""
+                                class="dropdown-item text-danger"
+                                label="{{ __('site.teams.archive') }}"
+                            />
+                        @endcan
                     </div>
                 </div>
             </div>

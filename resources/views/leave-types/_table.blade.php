@@ -65,16 +65,20 @@
                         @endif
                     </td>
                     <td class="text-center text-nowrap">
-                        <a
-                            style="width: 34px; height: 34px"
-                            href="{{ route('leave-types.edit', $leaveType) }}"
-                            class="btn btn-sm btn-outline-warning"
-                            aria-label="{{ __('common.button.edit') }}"
-                            title="{{ __('common.button.edit') }}"
-                        >
-                            <i class="fas fa-edit" aria-hidden="true"></i>
-                        </a>
-                        <x-form.delete-button :action="route('leave-types.destroy', $leaveType)" />
+                        @can('leave_types.edit')
+                            <a
+                                style="width: 34px; height: 34px"
+                                href="{{ route('leave-types.edit', $leaveType) }}"
+                                class="btn btn-sm btn-outline-warning"
+                                aria-label="{{ __('common.button.edit') }}"
+                                title="{{ __('common.button.edit') }}"
+                            >
+                                <i class="fas fa-edit" aria-hidden="true"></i>
+                            </a>
+                        @endcan
+                        @can('leave_types.delete')
+                            <x-form.delete-button :action="route('leave-types.destroy', $leaveType)" />
+                        @endcan
                     </td>
                 </tr>
             @empty

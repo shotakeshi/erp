@@ -539,6 +539,9 @@ return [
             'sensitive' => [
                 'view' => 'Xem thông tin nhạy cảm',
             ],
+            'members' => [
+                'manage' => 'Quản lý thành viên',
+            ],
         ],
         'has_users' => 'Không thể xóa vai trò đang được gán cho người dùng.',
         'core_role_locked' => 'Không thể đổi tên hoặc xóa vai trò mặc định.',

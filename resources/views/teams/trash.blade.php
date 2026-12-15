@@ -78,16 +78,18 @@
                                             >
                                                 <i class="fas fa-eye" aria-hidden="true"></i>
                                             </a>
-                                            <x-form.confirm-button
-                                                :action="route('teams.restore', $team)"
-                                                title="{{ __('common.messages.restore_confirm') }}"
-                                                text="{{ __('common.messages.restore_sure') }}"
-                                                confirm-text="{{ __('common.button.restore') }}"
-                                                cancel-text="{{ __('common.button.cancel') }}"
-                                                icon="fas fa-undo"
-                                                class="btn btn-sm btn-outline-success"
-                                                label="{{ __('common.button.restore') }}"
-                                            />
+                                            @can('teams.delete')
+                                                <x-form.confirm-button
+                                                    :action="route('teams.restore', $team)"
+                                                    title="{{ __('common.messages.restore_confirm') }}"
+                                                    text="{{ __('common.messages.restore_sure') }}"
+                                                    confirm-text="{{ __('common.button.restore') }}"
+                                                    cancel-text="{{ __('common.button.cancel') }}"
+                                                    icon="fas fa-undo"
+                                                    class="btn btn-sm btn-outline-success"
+                                                    label="{{ __('common.button.restore') }}"
+                                                />
+                                            @endcan
                                         </td>
                                     </tr>
                                 @empty

@@ -43,12 +43,16 @@
                         {{ $position->employees_count }}
                     </td>
                     <td class="text-center">
-                        <a style="width: 34px" href="{{ route('positions.edit', $position) }}" class="btn btn-sm btn-outline-warning">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <x-form.delete-button
-                          :action="route('positions.destroy',$position)"
-                        />
+                        @can('positions.edit')
+                            <a style="width: 34px" href="{{ route('positions.edit', $position) }}" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        @endcan
+                        @can('positions.delete')
+                            <x-form.delete-button
+                              :action="route('positions.destroy',$position)"
+                            />
+                        @endcan
                     </td>
                 </tr>
             @endforeach

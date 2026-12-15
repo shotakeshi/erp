@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Department;
 use App\Models\Position;
 use App\Services\Shared\FormOptionService;
 use Illuminate\Http\Request;
 use App\Http\Requests\PositionRequest;
+use Throwable;
 
 class PositionController extends Controller
 {

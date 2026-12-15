@@ -25,13 +25,7 @@
                         <tr>
                             <td>
                                 <div class="media">
-                                    @if ($employee->trashed())
-                                        <img src="{{ image_url($employee->avatar) }}" alt="{{ $employee->full_name }}" class="rounded-circle thumb-md">
-                                    @else
-                                        <a class="" href="{{ route('employees.show', $employee) }}">
-                                            <img src="{{ image_url($employee->avatar) }}" alt="{{ $employee->full_name }}" class="rounded-circle thumb-md">
-                                        </a>
-                                    @endif
+                                    <img src="{{ image_url($employee->avatar) }}" alt="{{ $employee->full_name }}" class="rounded-circle thumb-md">
                                     <div class="media-body align-self-center ml-3">
                                         <p class="font-14 font-weight-bold mb-0">
                                             {{ $employee->full_name }}

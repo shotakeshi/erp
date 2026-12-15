@@ -103,4 +103,19 @@ return [
         'empty' => 'Không có nhân viên đủ điều kiện.',
         'retry' => 'Thử lại',
     ],
+    'errors' => [
+        'back_to_dashboard' => 'Quay về bảng điều khiển',
+        '403' => [
+            'title' => 'Không có quyền truy cập',
+            'message' => 'Bạn không có quyền truy cập trang này.',
+        ],
+        '404' => [
+            'title' => 'Không tìm thấy trang',
+            'message' => 'Trang bạn đang tìm không tồn tại',
+        ],
+        '500' => [
+            'title' => 'Đã xảy ra lỗi',
+            'message' => 'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại sau.',
+        ],
+    ],
 ];

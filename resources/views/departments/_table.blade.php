@@ -37,9 +37,11 @@
                         <a style="width: 34px" href="{{ route('departments.show', $department)  }}" class="btn btn-sm btn-outline-gray">
                             <i class="fas fa-eye"></i>
                         </a>
-                        <a style="width: 34px" href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-warning">
-                            <i class="fas fa-edit"></i>
-                        </a>
+                        @can('departments.edit')
+                            <a style="width: 34px" href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        @endcan
                     </td>
                 </tr>
             @endforeach

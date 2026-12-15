@@ -539,6 +539,9 @@ return [
             'sensitive' => [
                 'view' => 'View sensitive information',
             ],
+            'members' => [
+                'manage' => 'Manage members',
+            ],
         ],
         'has_users' => 'Cannot delete a role that is assigned to users.',
         'core_role_locked' => 'Built-in roles cannot be renamed or deleted.',

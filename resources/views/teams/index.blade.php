@@ -16,13 +16,15 @@
                 <div class="card-body">
                     <div class="row align-items-center">
                         <div class="col-lg-6">
-                            <x-action-button
-                                icon="fas fa-plus"
-                                type="primary"
-                                :href="route('teams.create')"
-                            >
-                                {{ __('site.teams.add') }}
-                            </x-action-button>
+                            @can('teams.create')
+                                <x-action-button
+                                    icon="fas fa-plus"
+                                    type="primary"
+                                    :href="route('teams.create')"
+                                >
+                                    {{ __('site.teams.add') }}
+                                </x-action-button>
+                            @endcan
                         </div>
                         <div class="col-lg-6 text-lg-right mt-2 mt-lg-0">
                             <a href="{{ route('teams.trash') }}" class="btn btn-sm btn-outline-gray">
