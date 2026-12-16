@@ -27,7 +27,7 @@
                     </div>
                     <div class="card-body">
                         <div class="form-group row">
-                            <div class="col-lg-3">
+                            <div class="col-lg-3 mb-3 mb-lg-0">
                                 <x-form.label for="avatar">
                                     {{ __('site.employees.avatar') }}
                                 </x-form.label>
@@ -51,9 +51,9 @@
 
                                 @endif
                             </div>
-                            <div class="col-md-9">
+                            <div class="col-lg-9">
                                 <div class="row">
-                                    <div class="col-lg-6">
+                                    <div class="col-lg-6 mb-3 mb-lg-0">
                                         <x-form.input
                                                 name="employee_id"
                                                 label="{{ __('site.employees.employee_id') }}"
@@ -62,7 +62,7 @@
                                                 required
                                         />
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-sm-6 col-lg-3 mb-3 mb-sm-0">
                                         <x-form.datepicker
                                                 name="dob"
                                                 label="{{ __('site.employees.dob') }}"
@@ -70,7 +70,7 @@
                                                 required
                                         />
                                     </div>
-                                    <div class="col-md-3">
+                                    <div class="col-sm-6 col-lg-3">
                                         <x-form.select
                                                 label="{{ __('site.employees.sex') }}"
                                                 name="gender"
@@ -81,7 +81,7 @@
                                     </div>
                                 </div>
                                 <div class="row mt-3">
-                                    <div class="col-lg-6">
+                                    <div class="col-md-6 mb-3 mb-md-0">
                                         <x-form.input
                                                 name="first_name"
                                                 label="{{ __('site.employees.firstname') }}"
@@ -90,7 +90,7 @@
                                                 required
                                         />
                                     </div>
-                                    <div class="col-lg-6">
+                                    <div class="col-md-6">
                                         <x-form.input
                                                 name="last_name"
                                                 label="{{ __('site.employees.lastname') }}"
@@ -101,7 +101,7 @@
                                     </div>
                                 </div>
                                 <div class="row mt-3">
-                                    <div class="col-lg-6">
+                                    <div class="col-md-6 mb-3 mb-md-0">
                                         <x-form.input
                                                 name="email"
                                                 label="{{ __('site.employees.email') }}"
@@ -110,7 +110,7 @@
                                                 required
                                         />
                                     </div>
-                                    <div class="col-lg-6">
+                                    <div class="col-md-6">
                                         <x-form.input
                                                 name="phone"
                                                 label="{{ __('site.employees.phone') }}"
@@ -140,7 +140,7 @@
                             </div>
                         </div>
                         <div class="form-group row">
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.select
                                         label="{{ __('site.employees.city') }}"
                                         name="city"
@@ -168,7 +168,7 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-lg-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.select
                                         name="department_id"
                                         label="{{ __('site.departments.title') }}"
@@ -180,7 +180,7 @@
                                         option-label="name"
                                 />
                             </div>
-                            <div class="col-lg-6">
+                            <div class="col-md-6">
                                 <x-form.select
                                         name="position_id"
                                         label="{{ __('site.employees.position') }}"
@@ -193,7 +193,7 @@
                             </div>
                         </div>
                         <div class="row mt-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.select
                                         name="reporting_manager_id"
                                         label="{{ __('site.employees.reporting_manager') }}"
@@ -214,7 +214,7 @@
                             </div>
                         </div>
                         <div class="row mt-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.select
                                         label="{{ __('site.employees.contract_type') }}"
                                         name="contract_type"

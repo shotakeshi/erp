@@ -42,7 +42,7 @@
                     <td class="text-center">
                         {{ $position->employees_count }}
                     </td>
-                    <td class="text-center">
+                    <td class="text-center text-nowrap">
                         @can('positions.edit')
                             <a style="width: 34px" href="{{ route('positions.edit', $position) }}" class="btn btn-sm btn-outline-warning">
                                 <i class="fas fa-edit"></i>

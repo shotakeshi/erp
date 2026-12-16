@@ -27,7 +27,7 @@
                 </div>
                 <div class="card-body">
                     <div class="form-group row">
-                        <div class="col-lg-4">
+                        <div class="col-lg-4 mb-3 mb-lg-0">
                             <x-form.label for="logo">
                                 {{ __('site.teams.logo') }}
                             </x-form.label>

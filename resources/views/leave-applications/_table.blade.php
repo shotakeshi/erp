@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-bordered mb-0 table-centered">
+    <table class="table table-bordered mb-0 table-centered table-stack-sm">
         <thead class="bg-light">
             <tr>
                 <th>{{ __('site.leave_applications.employee') }}</th>
@@ -44,7 +44,7 @@
                             </div>
                         </div>
                     </td>
-                    <td>
+                    <td data-label="{{ __('site.leave_applications.leave_type') }}">
                         <p class="mb-1">
                             {{ $leaveApplication->leaveType->name }}
                             <span @class([
@@ -60,7 +60,7 @@
                             'key' => 'reason-'.$leaveApplication->id,
                         ])
                     </td>
-                    <td class="text-nowrap">
+                    <td class="text-nowrap" data-label="{{ __('site.leave_applications.period') }}">
                         <p class="mb-1 font-weight-semibold">
                             <i class="far fa-calendar text-muted mr-1" aria-hidden="true"></i>
                             @if($startDate->equalTo($endDate))
@@ -92,11 +92,11 @@
                             </span>
                         @endif
                     </td>
-                    <td>
+                    <td data-label="{{ __('site.leave_applications.status') }}">
                         <span class="{{ $leaveApplication->status->badgeClass() }}">
                             {{ $leaveApplication->status->label() }}
                         </span>
-                        <p class="mb-0 mt-1 font-12 text-muted text-nowrap">
+                        <p class="mb-0 mt-1 font-12 text-muted">
                             @if($isPending)
                                 {{ $reportingManager
                                     ? __('site.leave_applications.approver', ['name' => $reportingManager->full_name])

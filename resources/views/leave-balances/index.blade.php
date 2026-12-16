@@ -74,7 +74,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered mb-0 table-centered">
+                    <table class="table table-bordered mb-0 table-centered table-stack-sm">
                         <thead class="bg-light">
                             <tr>
                                 <th>{{ __('site.leave_balances.employee') }}</th>
@@ -98,14 +98,14 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="{{ __('site.leave_balances.balance') }}">
                                         @include('leave-balances._summary', [
                                             'summary' => $employee,
                                             'leaveType' => $leaveType,
                                         ])
                                     </td>
                                     <td class="text-nowrap">
-                                        <div class="d-flex flex-column align-items-start">
+                                        <div class="d-flex flex-wrap flex-md-column align-items-start">
                                             <div class="mb-2">
                                                 <x-action-button
                                                     :href="route('leave-balances.show', [$employee, 'year' => $year])"

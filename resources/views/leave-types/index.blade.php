@@ -67,7 +67,7 @@
                                 />
                             </div>
                             <div class="form-group row">
-                                <div class="col-sm-6">
+                                <div class="col-sm-6 col-lg-12 mb-3 mb-sm-0 mb-lg-3">
                                     <x-form.input
                                         name="max_days_per_year"
                                         type="number"
@@ -79,7 +79,7 @@
                                         step="1"
                                     />
                                 </div>
-                                <div class="col-sm-6">
+                                <div class="col-sm-6 col-lg-12">
                                     <x-form.input
                                         name="max_carry_forward"
                                         type="number"

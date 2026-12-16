@@ -10,7 +10,7 @@
 
 <div class="border-top pt-3 mt-3">
     <p class="font-14 font-weight-semibold mb-2">{{ __('site.activity_logs.timeline') }}</p>
-    <div class="slimscroll activity-scroll">
+    <div class="employee-activity-scroll">
         <div class="activity">
             @forelse ($activities as $log)
                 <div class="activity-info">

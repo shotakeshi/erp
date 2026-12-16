@@ -18,7 +18,7 @@
                     </div>
                     <div class="card-body">
                         <div class="form-group row">
-                            <div class="col-lg-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.input
                                     name="name"
                                     label="{{ __('site.departments.name') }}"
@@ -35,7 +35,7 @@
                             </div>
                         </div>
                         <div class="form-group row mt-3">
-                            <div class="col-lg-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.select
                                         name="parent_id"
                                         label="{{ __('site.departments.parent_department') }}"
@@ -46,7 +46,7 @@
                                         option-label="name"
                                 />
                             </div>
-                            <div class="col-lg-6">
+                            <div class="col-md-6">
                                 <x-form.select
                                         name="head_id"
                                         label="{{ __('site.departments.department_head') }}"

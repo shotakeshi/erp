@@ -4,7 +4,7 @@
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-bordered mb-0 table-centered">
+            <table class="table table-bordered mb-0 table-centered table-stack-sm">
                 <thead class="bg-light">
                     <tr>
                         <th class="text-nowrap">{{ __('site.leave_balances.created_at') }}</th>
@@ -20,21 +20,24 @@
                         @php($days = (float) $transaction->days)
                         <tr>
                             <td class="text-nowrap">{{ $transaction->created_at->format('d/m/Y H:i') }}</td>
-                            <td class="text-nowrap">{{ $transaction->leaveType->name }}</td>
-                            <td class="text-nowrap">
+                            <td class="text-nowrap" data-label="{{ __('site.leave_balances.leave_type') }}">{{ $transaction->leaveType->name }}</td>
+                            <td class="text-nowrap" data-label="{{ __('site.leave_balances.transaction_type') }}">
                                 <span class="{{ $transaction->transaction_type->badgeClass() }}">
                                     {{ $transaction->transaction_type->label() }}
                                 </span>
                                 {{ $transaction->period }}
                             </td>
-                            <td @class([
-                                'text-nowrap text-right font-weight-semibold',
-                                'text-success' => $days > 0,
-                                'text-danger' => $days < 0,
-                            ])>
+                            <td
+                                data-label="{{ __('site.leave_balances.days') }}"
+                                @class([
+                                    'text-nowrap text-md-right font-weight-semibold',
+                                    'text-success' => $days > 0,
+                                    'text-danger' => $days < 0,
+                                ])
+                            >
                                 {{ sprintf('%+g', $days) }}
                             </td>
-                            <td>
+                            <td data-label="{{ __('site.leave_balances.note') }}">
                                 @if($transaction->application)
                                     <a
                                         href="{{ route('leave-applications.show', $transaction->application) }}"
@@ -47,7 +50,7 @@
                                 @endif
                                 {{ $transaction->note ?? ($transaction->application ? '' : '-') }}
                             </td>
-                            <td class="text-nowrap">
+                            <td class="text-nowrap" data-label="{{ __('site.leave_balances.created_by') }}">
                                 {{ $transaction->createdBy?->name ?? __('site.leave_balances.system') }}
                             </td>
                         </tr>

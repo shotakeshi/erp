@@ -86,7 +86,7 @@
                                     'd-none' => ! old('is_accrual_enabled', $leavePolicy->is_accrual_enabled),
                                 ])
                             >
-                                <div class="col-sm-6">
+                                <div class="col-sm-6 mb-3 mb-sm-0">
                                     <x-form.input
                                         name="accrual_days"
                                         type="number"
@@ -106,7 +106,7 @@
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <div class="col-sm-6">
+                                <div class="col-sm-6 mb-3 mb-sm-0">
                                     <x-form.datepicker
                                         name="effective_from"
                                         :value="$leavePolicy->effective_from?->format('d/m/Y')"

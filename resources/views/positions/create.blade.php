@@ -28,7 +28,7 @@
                             </div>
                         </div>
                         <div class="form-group row mt-3">
-                            <div class="col-lg-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.select
                                         name="department_id"
                                         label="{{ __('site.positions.department') }}"
@@ -49,7 +49,7 @@
                             </div>
                         </div>
                         <div class="form-group row mt-3">
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3 mb-md-0">
                                 <x-form.input
                                         name="salary_min"
                                         label="{{ __('site.positions.salary_min') }}"

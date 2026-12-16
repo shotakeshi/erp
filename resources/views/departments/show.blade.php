@@ -10,27 +10,29 @@
     </x-page-title>
     <div class="row">
         <div class="col-lg-8 mx-auto">
-            <a href="{{ route('departments.index') }}" class="btn btn-sm btn-outline-gray">
-                <i class="fas fa-arrow-left"></i> {{ __('site.departments.back_to_department') }}
-            </a>
-            <div class="float-right">
-                @can('departments.edit')
-                    <a href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-warning">
-                        <i class="fas fa-edit"></i> {{ __('site.departments.edit') }}
-                    </a>
-                @endcan
-                @can('departments.delete')
-                    <x-form.delete-button
-                        :action="route('departments.destroy',$department)"
-                        title="{{ __('site.departments.delete') }}"
-                    />
-                @endcan
+            <div class="clearfix">
+                <a href="{{ route('departments.index') }}" class="btn btn-sm btn-outline-gray">
+                    <i class="fas fa-arrow-left"></i> {{ __('site.departments.back_to_department') }}
+                </a>
+                <div class="float-right mt-2 mt-sm-0">
+                    @can('departments.edit')
+                        <a href="{{ route('departments.edit', $department) }}" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-edit"></i> {{ __('site.departments.edit') }}
+                        </a>
+                    @endcan
+                    @can('departments.delete')
+                        <x-form.delete-button
+                            :action="route('departments.destroy',$department)"
+                            title="{{ __('site.departments.delete') }}"
+                        />
+                    @endcan
+                </div>
             </div>
             <div class="card mt-3">
                 <div class="card-header">
                     {{ __('site.departments.detail') }}
                 </div>
-                <div class="card-body pl-5 pr-5">
+                <div class="card-body pl-sm-5 pr-sm-5">
                     <h4>{{ $department->name }}</h4>
                     @if($department->parent?->name)
                         <div class="mb-2">
@@ -61,8 +63,10 @@
                         <div class="card-body">
                             @if($department->children()->count() > 0)
                                 @foreach($department->children as $childen)
-                                    <a class="text-primary" href="{{ route('departments.show', $childen->id) }}">{{ $childen->name }}</a>
-                                    <div class="float-right text-muted">{{ $childen->employees()->count() }} {{ __('site.departments.staff') }}</div>
+                                    <div class="mb-2">
+                                        <a class="text-primary" href="{{ route('departments.show', $childen->id) }}">{{ $childen->name }}</a>
+                                        <div class="float-right text-muted">{{ $childen->employees()->count() }} {{ __('site.departments.staff') }}</div>
+                                    </div>
                                 @endforeach
                             @else
                                 <p class="text-muted">{{ __('site.departments.no_sub_department') }}</p>

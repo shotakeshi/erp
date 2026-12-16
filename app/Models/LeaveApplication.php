@@ -133,9 +133,7 @@ class LeaveApplication extends Model
     public function scopeAwaitingApprovalBy(Builder $query, User $user): Builder
     {
         $approver = $user->employee;
-        if ($approver === null
-            || ! $user->can('leave_applications.approve'))
-        {
+        if ($approver === null || ! $user->can('leave_applications.approve')) {
             return $query->whereKey([]);
         }
 
