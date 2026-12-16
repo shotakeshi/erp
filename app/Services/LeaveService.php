@@ -425,11 +425,11 @@ class LeaveService extends BaseService
     {
         $yearStart = CarbonImmutable::create($year);
         $eligibleEmployees = $this->eligibleEmployees()
-            ->whereDate('date_of_joining', '<=', $yearStart->subYears($minYears))
-            ->whereDoesntHave(
-                'leaveTransactions',
-                fn ($query) => $query->where('transaction_type', LeaveTransactionType::SENIORITY)
-            );
+            ->whereDate('date_of_joining', '<=', $yearStart->subYears($minYears));
+//            ->whereDoesntHave(
+//                'leaveTransactions',
+//                fn ($query) => $query->where('transaction_type', LeaveTransactionType::SENIORITY)
+//            );
 
         return $this->processAccrual(
             $eligibleEmployees,
@@ -464,8 +464,7 @@ class LeaveService extends BaseService
         string $period
     ): int {
         $credited = 0;
-        $employees
-            ->whereDoesntHave('leaveTransactions', fn ($query) => $query
+        $employees->whereDoesntHave('leaveTransactions', fn ($query) => $query
                 ->where('leave_type_id', $leaveType->getKey())
                 ->where('transaction_type', $type)
                 ->where('period', $period))

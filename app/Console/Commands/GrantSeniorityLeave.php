@@ -11,7 +11,7 @@ class GrantSeniorityLeave extends Command
     protected $signature = 'leave:grant-seniority
                             {--year= : Year to grant for (as of January 1st), defaults to the current year}';
 
-    protected $description = 'Grant the one-time seniority leave to employees past the configured years of service';
+    protected $description = 'Grant the yearly seniority leave to employees past the configured years of service';
 
     public function handle(LeaveService $leaveService): int
     {

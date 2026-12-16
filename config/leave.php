@@ -24,9 +24,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | The `leave:grant-seniority` command runs on January 1st and credits
-    | `days` once, and only once per employee, to the `leave_type_code` balance
-    | of every employee who has worked at least `min_years` full years (by
-    | date_of_joining) on that day. It is not limited by max_days_per_year.
+    | `days` once per year to the `leave_type_code` balance of every employee
+    | who has worked at least `min_years` full years (by date_of_joining) on
+    | that day. It is not limited by max_days_per_year.
     |
     */
 
