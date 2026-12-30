@@ -154,6 +154,7 @@ class EmployeeQuery
             ->apply($query->visible(), $filters)
             ->with([
                 'user.roles',
+                'user.permissions',
                 'department',
                 'position',
             ])

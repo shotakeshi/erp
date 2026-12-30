@@ -113,6 +113,12 @@ class User extends Authenticatable
         return in_array($this->email, config('permission.super_admin_emails', []), true);
     }
 
+    public function canAccessSystem(): bool
+    {
+        return $this->status === UserStatus::ACTIVE
+            && $this->employee()->onlyTrashed()->doesntExist();
+    }
+
     public function canApplyLeaveForOthers(): bool
     {
         return $this->isSuperAdmin() || $this->canApproveAllLeave();

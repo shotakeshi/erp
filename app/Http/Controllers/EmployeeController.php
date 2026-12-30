@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\AccountActivationNotification;
 use App\Notifications\AccountPasswordResetNotification;
 use App\Queries\EmployeeQuery;
+use App\Services\AccountSessionService;
 use App\Services\FileUploadService;
 use App\Services\LocationService;
 use App\Services\RoleService;
@@ -42,6 +43,7 @@ class EmployeeController extends Controller
         private readonly FileUploadService $fileUploadService,
         private readonly EmployeeQuery $employeeQuery,
         private readonly RoleService $roleService,
+        private readonly AccountSessionService $accountSessionService,
     ) {}
 
     public function index(Request $request): View
@@ -195,7 +197,13 @@ class EmployeeController extends Controller
     public function destroy(Employee $employee): RedirectResponse
     {
         try {
-            $employee->delete();
+            DB::transaction(function () use ($employee) {
+                $employee->delete();
+
+                if ($employee->user) {
+                    $this->accountSessionService->revoke($employee->user);
+                }
+            });
 
             return redirect()
                 ->route('employees.index')
@@ -301,7 +309,13 @@ class EmployeeController extends Controller
                 return back()->with('error', __('common.messages.account_not_activated_yet'));
             }
 
-            $user->update(['status' => $status]);
+            DB::transaction(function () use ($user, $status) {
+                $user->update(['status' => $status]);
+
+                if ($status !== UserStatus::ACTIVE) {
+                    $this->accountSessionService->revoke($user);
+                }
+            });
 
             return back()->with('success', __('common.messages.updated'));
         } catch (Throwable $e) {
@@ -322,7 +336,10 @@ class EmployeeController extends Controller
             return back()->with('error', __('common.messages.account_not_active'));
         }
         $password = Str::password(12);
-        $user->update(['password' => Hash::make($password)]);
+        DB::transaction(function () use ($user, $password) {
+            $user->update(['password' => Hash::make($password)]);
+            $this->accountSessionService->revoke($user);
+        });
         $user->notify(
             new AccountPasswordResetNotification($password)
         );

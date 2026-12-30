@@ -41,27 +41,29 @@
                         </p>
                     </div>
                 </div>
-                <div class="d-flex flex-wrap mt-3 mt-md-0">
-                    @if (! $employee->user?->is(auth()->user()))
-                        @can('roles.edit')
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-outline-primary mr-2 mb-2 mb-md-0"
-                                data-toggle="modal"
-                                data-target="#employee-role-modal"
-                            >
-                                <i class="fas fa-user-shield" aria-hidden="true"></i>
-                                {{ __('site.roles.assign') }}
-                            </button>
+                @can('manageAccount', $employee)
+                    <div class="d-flex flex-wrap mt-3 mt-md-0">
+                        @if (! $employee->user?->is(auth()->user()))
+                            @can('roles.edit')
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-primary mr-2 mb-2 mb-md-0"
+                                    data-toggle="modal"
+                                    data-target="#employee-role-modal"
+                                >
+                                    <i class="fas fa-user-shield" aria-hidden="true"></i>
+                                    {{ __('site.roles.assign') }}
+                                </button>
+                            @endcan
+                        @endif
+                        @can('employees.edit')
+                            <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning mb-2 mb-md-0">
+                                <i class="fas fa-edit" aria-hidden="true"></i>
+                                {{ __('site.employees.edit') }}
+                            </a>
                         @endcan
-                    @endif
-                    @can('employees.edit')
-                        <a href="{{ route('employees.edit', $employee) }}" class="btn btn-sm btn-outline-warning mb-2 mb-md-0">
-                            <i class="fas fa-edit" aria-hidden="true"></i>
-                            {{ __('site.employees.edit') }}
-                        </a>
-                    @endcan
-                </div>
+                    </div>
+                @endcan
             </div>
         </div>
     </div>

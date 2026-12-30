@@ -53,6 +53,7 @@ return [
         'resend_activation_description' => 'Gửi lại liên kết kích hoạt.',
         'user_not_found' => 'Không tìm thấy người dùng.',
         'account_not_active' => 'Tài khoản chưa được kích hoạt.',
+        'account_no_longer_active' => 'Tài khoản của bạn không còn hoạt động. Vui lòng liên hệ phòng Nhân sự.',
         'account_not_activated_yet' => 'Tài khoản chưa được kích hoạt. Nhân viên cần kích hoạt qua liên kết kích hoạt.',
         'cannot_change_own_account' => 'Bạn không thể tự thay đổi trạng thái hoặc vai trò tài khoản của chính mình.',
         'status_transition_invalid' => 'Không thể chuyển trạng thái từ :from sang :to.',

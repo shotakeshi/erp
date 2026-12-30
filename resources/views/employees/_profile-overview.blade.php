@@ -19,7 +19,7 @@
                         @include('employees._profile-field', [
                             'icon' => 'fas fa-phone',
                             'label' => __('site.employees.phone'),
-                            'value' => $employee->phone,
+                            'value' => format_phone($employee->phone),
                         ])
                         @include('employees._profile-field', [
                             'icon' => 'fas fa-birthday-cake',

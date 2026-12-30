@@ -1,5 +1,6 @@
 <?php
     use App\Exceptions\ServiceException;
+    use App\Http\Middleware\EnsureActiveAccount;
     use App\Http\Middleware\SetLocale;
     use Illuminate\Foundation\Application;
     use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,8 +17,10 @@
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo('/dashboard');
+        $middleware->authenticateSessions();
         $middleware->web(append: [
             SetLocale::class,
+            EnsureActiveAccount::class,
         ]);
         $middleware->alias([
             'permission' => PermissionMiddleware::class,

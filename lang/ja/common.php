@@ -53,6 +53,7 @@ return [
         'resend_activation_description' => '有効化リンクを再送信します。',
         'user_not_found' => 'ユーザーが見つかりません。',
         'account_not_active' => 'アカウントが有効化されていません。',
+        'account_no_longer_active' => 'お使いのアカウントは現在ご利用いただけません。人事部にお問い合わせください。',
         'account_not_activated_yet' => 'アカウントはまだ有効化されていません。従業員が有効化リンクから有効化する必要があります。',
         'cannot_change_own_account' => '自分のアカウントのステータスやロールは変更できません。',
         'status_transition_invalid' => ':from から :to へステータスを変更できません。',

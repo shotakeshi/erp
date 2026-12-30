@@ -8,11 +8,12 @@ use App\Http\Requests\Auth\AccountRequest;
 use App\Http\Requests\Auth\PasswordResetLinkRequest;
 use App\Http\Requests\Auth\PasswordResetRequest;
 use App\Models\User;
+use App\Services\AccountSessionService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AccountController extends Controller
@@ -76,6 +77,7 @@ class AccountController extends Controller
                 now()
             )
             ->whereNull('activated_at')
+            ->whereDoesntHave('employee', fn (Builder $query) => $query->onlyTrashed())
             ->first();
     }
 
@@ -108,15 +110,15 @@ class AccountController extends Controller
         ]);
     }
 
-    public function updatePassword(PasswordResetRequest $request): RedirectResponse
+    public function updatePassword(PasswordResetRequest $request, AccountSessionService $accountSessionService): RedirectResponse
     {
         $status = Password::reset(
             $request->validated(),
-            function ($user, string $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                    'remember_token' => Str::random(60),
-                ])->save();
+            function (User $user, string $password) use ($accountSessionService) {
+                DB::transaction(function () use ($user, $password, $accountSessionService) {
+                    $user->update(['password' => Hash::make($password)]);
+                    $accountSessionService->revoke($user);
+                });
             }
         );
 

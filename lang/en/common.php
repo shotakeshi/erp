@@ -53,6 +53,7 @@ return [
         'resend_activation_description' => 'Resend activation link.',
         'user_not_found' => 'User not found.',
         'account_not_active' => 'Account is not active.',
+        'account_no_longer_active' => 'Your account is no longer active. Please contact HR.',
         'account_not_activated_yet' => 'The account has not been activated yet. The employee must activate it via the activation link.',
         'cannot_change_own_account' => 'You cannot change the status or role of your own account.',
         'status_transition_invalid' => 'Cannot change status from :from to :to.',

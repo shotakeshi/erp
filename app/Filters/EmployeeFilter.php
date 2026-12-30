@@ -3,6 +3,7 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class EmployeeFilter
@@ -69,7 +70,10 @@ class EmployeeFilter
                     "CONCAT(first_name, ' ', last_name) LIKE ?",
                     ["%{$value}%"]
                 )
-                ->orWhere('phone', 'like', "%{$value}%")
+                ->when(
+                    Gate::allows('employees.sensitive.view'),
+                    fn (Builder $query) => $query->orWhere('phone', 'like', "%{$value}%")
+                )
                 ->orWhereHas('user', function (Builder $query) use ($value) {
                     $query->where('email', 'like', "%{$value}%");
                 });

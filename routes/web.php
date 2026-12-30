@@ -48,7 +48,7 @@ Route::middleware('auth')->group(function () {
             Route::get('trash', [EmployeeController::class, 'trash'])->name('trash');
         });
 
-        Route::middleware('permission:employees.edit')->group(function () {
+        Route::middleware(['permission:employees.edit', 'can:manageAccount,employee'])->group(function () {
             Route::post('{employee}/resend-activation', [EmployeeController::class, 'resendActivation'])
                 ->withTrashed()
                 ->name('resend-activation');
@@ -59,14 +59,14 @@ Route::middleware('auth')->group(function () {
                 ->name('status.update');
         });
 
-        Route::middleware('permission:employees.delete')->group(function () {
+        Route::middleware(['permission:employees.delete', 'can:manageAccount,employee'])->group(function () {
             Route::post('{employee}/restore', [EmployeeController::class, 'restore'])
                 ->withTrashed()
                 ->name('restore');
         });
 
         Route::put('{employee}/role', [EmployeeController::class, 'updateRole'])
-            ->middleware('permission:roles.edit')
+            ->middleware(['permission:roles.edit', 'can:manageAccount,employee'])
             ->name('role.update');
     });
 
@@ -74,8 +74,8 @@ Route::middleware('auth')->group(function () {
         ->middlewareFor('index', 'permission:employees.view')
         ->middlewareFor('show', 'can:view,employee')
         ->middlewareFor(['create', 'store'], 'permission:employees.create')
-        ->middlewareFor(['edit', 'update'], 'permission:employees.edit')
-        ->middlewareFor('destroy', 'permission:employees.delete');
+        ->middlewareFor(['edit', 'update'], ['permission:employees.edit', 'can:manageAccount,employee'])
+        ->middlewareFor('destroy', ['permission:employees.delete', 'can:manageAccount,employee']);
 
 
 
@@ -165,8 +165,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('leave-balances', LeaveBalanceController::class)
         ->only(['index', 'show', 'edit', 'update'])
         ->parameters(['leave-balances' => 'employee'])
-        ->middlewareFor(['index', 'show'], 'permission:leave_balances.view')
-        ->middlewareFor(['edit', 'update'], 'permission:leave_balances.edit');
+        ->middlewareFor('index', 'permission:leave_balances.view')
+        ->middlewareFor('show', ['permission:leave_balances.view', 'can:viewLeaveBalances,employee'])
+        ->middlewareFor(['edit', 'update'], ['permission:leave_balances.edit', 'can:viewLeaveBalances,employee']);
 
     Route::resource('roles', RoleController::class)
         ->except(['show'])

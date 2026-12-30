@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use App\Enums\UserStatus;
+use App\Models\User;
 
 class LoginRequest extends FormRequest
 {
@@ -78,11 +78,9 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $credentials = $this->only('email', 'password');
-        $credentials['status'] = UserStatus::ACTIVE->value;
-
-        if (! Auth::attempt(
-            $credentials,
+        if (! Auth::attemptWhen(
+            $this->only('email', 'password'),
+            fn (User $user): bool => $user->canAccessSystem(),
             $this->boolean('remember'),
         )) {
             RateLimiter::hit($this->throttleKey());
