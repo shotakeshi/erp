@@ -4,9 +4,10 @@ namespace App\Models;
 
 use App\Enums\ActivityModule;
 use App\Enums\LeaveApplicationStatus;
-use App\Enums\UserStatus;
 use App\Traits\LogsActivity;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -133,9 +134,7 @@ class LeaveApplication extends Model
     public function scopeAwaitingApprovalBy(Builder $query, User $user): Builder
     {
         $approver = $user->employee;
-        if ($approver === null
-            || ! $user->can('leave_applications.approve'))
-        {
+        if ($approver === null || ! $user->can('leave_applications.approve')) {
             return $query->whereKey([]);
         }
 
@@ -158,6 +157,36 @@ class LeaveApplication extends Model
         }
 
         return $query->where('employee_id', $employee->getKey());
+    }
+
+    /**
+     * Approved leave covering the date.
+     */
+    public function scopeApprovedOn(Builder $query, CarbonInterface $date): Builder
+    {
+        return $query->approvedBetween($date, $date);
+    }
+
+    /**
+     * Approved leave covering at least one day of the period.
+     */
+    public function scopeApprovedBetween(Builder $query, CarbonInterface $from, CarbonInterface $to): Builder
+    {
+        return $query
+            ->where('status', LeaveApplicationStatus::APPROVED)
+            ->whereDate('start_date', '<=', $to)
+            ->whereDate('end_date', '>=', $from);
+    }
+
+    public static function sessionOf(Collection $applications): string
+    {
+        $sessions = $applications->pluck('half_day_session')->unique();
+
+        if ($applications->contains('is_half_day', false) || $sessions->count() > 1) {
+            return 'full_day';
+        }
+
+        return $sessions->first();
     }
 
     public function getDaysUntilStartAttribute(): int

@@ -2,7 +2,6 @@
 
 namespace App\Queries;
 
-use App\Enums\LeaveApplicationStatus;
 use App\Enums\LeaveTransactionType;
 use App\Filters\EmployeeFilter;
 use App\Models\Employee;
@@ -102,35 +101,20 @@ class LeaveBalanceQuery
 
     private function withBalanceSummary(Builder $query, string $scopeColumn, int $scopeId, int $year): Builder
     {
+        $inYear = fn (Builder $query): Builder => $query->where($scopeColumn, $scopeId)->where('year', $year);
+
         return $query
+            ->withSum(['leaveBalances as remaining_days' => $inYear], 'remaining')
+            ->withSum(['leaveBalances as carry_forward_days' => $inYear], 'carry_forward')
             ->withSum(
-                ['leaveBalances as remaining_days' => fn (Builder $query) => $query
-                    ->where($scopeColumn, $scopeId)
-                    ->where('year', $year),
-                ],
-                'remaining'
-            )
-            ->withSum(
-                ['leaveTransactions as granted_days' => fn (Builder $query) => $query
-                    ->where($scopeColumn, $scopeId)
-                    ->where('year', $year)
-                    ->whereIn('transaction_type', LeaveTransactionType::values(LeaveTransactionType::grantedTypes())),
+                ['leaveTransactions as granted_days' => fn (Builder $query) => $inYear($query)
+                    ->whereIn('transaction_type', LeaveTransactionType::grantedTypes()),
                 ],
                 'days'
             )
             ->withSum(
-                ['leaveTransactions as used_days' => fn (Builder $query) => $query
-                    ->where($scopeColumn, $scopeId)
-                    ->where('year', $year)
-                    ->whereIn('transaction_type', LeaveTransactionType::values(LeaveTransactionType::usedTypes())),
-                ],
-                'days'
-            )
-            ->withSum(
-                ['leaveApplications as pending_days' => fn (Builder $query) => $query
-                    ->where($scopeColumn, $scopeId)
-                    ->whereYear('start_date', $year)
-                    ->where('status', LeaveApplicationStatus::PENDING->value),
+                ['leaveTransactions as used_days' => fn (Builder $query) => $inYear($query)
+                    ->whereIn('transaction_type', LeaveTransactionType::usedTypes()),
                 ],
                 'days'
             );

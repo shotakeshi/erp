@@ -47,7 +47,7 @@
             <div id="leave-application-filter" @class(['collapse', 'show' => $hasFilters])>
                 <hr>
                 <div class="row mt-3">
-                    <div class="col-lg-3">
+                    <div class="col-lg-3 mb-3 mb-lg-0">
                         <x-form.select
                             id="filter-employee-id"
                             name="employee_id"
@@ -59,7 +59,7 @@
                             :data-placeholder="__('site.leave_applications.all_employees')"
                         />
                     </div>
-                    <div class="col-lg-2">
+                    <div class="col-lg-2 mb-3 mb-lg-0">
                         <x-form.select
                             id="filter-team-id"
                             name="team_id"
@@ -69,7 +69,7 @@
                             :selected="request('team_id')"
                         />
                     </div>
-                    <div class="col-lg-3">
+                    <div class="col-lg-3 mb-3 mb-lg-0">
                         <x-form.select
                             id="filter-leave-type-id"
                             name="leave_type_id"
@@ -79,7 +79,7 @@
                             :selected="request('leave_type_id')"
                         />
                     </div>
-                    <div class="col-lg-2">
+                    <div class="col-lg-2 mb-3 mb-lg-0">
                         <x-form.datepicker
                             id="filter-start-date"
                             name="start_date"

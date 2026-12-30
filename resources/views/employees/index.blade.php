@@ -23,8 +23,8 @@
                                 </x-action-button>
                             @endcan
                         </div>
-                        <div class="col-lg-6">
-                            <a href="{{ route('employees.trash') }}" class="btn btn-outline-gray float-right">
+                        <div class="col-lg-6 mt-2 mt-lg-0 text-lg-right">
+                            <a href="{{ route('employees.trash') }}" class="btn btn-outline-gray">
                                 <i class="fas fa-trash-alt"></i> {{ __('common.button.list_of_trash') }}
                             </a>
                         </div>

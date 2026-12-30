@@ -12,12 +12,12 @@
                 class="rounded-circle thumb-xl mr-3"
             >
             <div class="media-body">
-                <p class="header-title mb-1 met-user-name">{{ $team->name }}</p>
+                <p class="header-title mb-1">{{ $team->name }}</p>
                 <span class="badge badge-classic">{{ $team->code }}</span>
             </div>
         </div>
     </div>
-    <div class="card-body d-flex align-items-center">
+    <div class="card-body d-flex flex-wrap align-items-center">
         <ul class="nav nav-pills mb-0 mr-3" id="team-tabs" role="tablist">
             @unless ($team->trashed())
                 <li class="nav-item">
@@ -49,7 +49,7 @@
             </li>
         </ul>
         @if (! $team->trashed() && auth()->user()->can('teams.edit'))
-            <a href="{{ route('teams.edit', $team) }}" class="btn btn-sm btn-outline-warning ml-auto flex-shrink-0">
+            <a href="{{ route('teams.edit', $team) }}" class="btn btn-sm btn-outline-warning ml-auto flex-shrink-0 mt-2 mt-sm-0">
                 <i class="fas fa-edit mr-1" aria-hidden="true"></i>
                 {{ __('site.teams.edit') }}
             </a>

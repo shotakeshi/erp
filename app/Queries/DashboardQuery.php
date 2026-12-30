@@ -2,7 +2,6 @@
 
 namespace App\Queries;
 
-use App\Enums\LeaveApplicationStatus;
 use App\Enums\UserStatus;
 use App\Models\Employee;
 use App\Models\LeaveApplication;
@@ -30,19 +29,38 @@ class DashboardQuery
         ];
     }
 
-    public function leaveOn(CarbonInterface $date): array
+    /**
+     * Approved leave of the working week (Monday to Friday) containing the date, keyed by day in Y-m-d format.
+     */
+    public function leaveInWeekOf(CarbonInterface $date): Collection
     {
+        $monday = $date->copy()->startOfWeek(CarbonInterface::MONDAY);
+        $days = collect(range(0, 4))->map(fn (int $offset): CarbonInterface => $monday->copy()->addDays($offset));
+
         $applications = LeaveApplication::query()
-            ->where('status', LeaveApplicationStatus::APPROVED)
-            ->whereDate('start_date', '<=', $date)
-            ->whereDate('end_date', '>=', $date)
+            ->approvedBetween($days->first(), $days->last())
             ->whereIn('employee_id', Employee::query()->visible()->select('id'))
             ->with([
                 'employee:id,first_name,last_name',
                 'team:id,name',
             ])
-            ->get(['id', 'employee_id', 'team_id', 'is_half_day', 'half_day_session']);
+            ->get(['id', 'employee_id', 'team_id', 'start_date', 'end_date', 'is_half_day', 'half_day_session']);
 
+        return $days->mapWithKeys(fn (CarbonInterface $day): array => [
+            $day->toDateString() => [
+                'date' => $day,
+                ...$this->summarizeLeave($applications->filter(
+                    fn (LeaveApplication $application): bool => $day->betweenIncluded($application->start_date, $application->end_date)
+                )),
+            ],
+        ]);
+    }
+
+    /**
+     * @return array{teams: Collection, employee_count: int}
+     */
+    private function summarizeLeave(EloquentCollection $applications): array
+    {
         $teams = $applications
             ->groupBy('team_id')
             ->map(fn (EloquentCollection $teamApplications): array => [
@@ -51,7 +69,7 @@ class DashboardQuery
                     ->groupBy('employee_id')
                     ->map(fn (EloquentCollection $employeeApplications): array => [
                         'name' => $employeeApplications->first()->employee->full_name,
-                        'session' => $this->leaveSession($employeeApplications),
+                        'session' => LeaveApplication::sessionOf($employeeApplications),
                     ])
                     ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
                     ->values(),
@@ -66,16 +84,5 @@ class DashboardQuery
             'teams' => $teams,
             'employee_count' => $applications->unique('employee_id')->count(),
         ];
-    }
-
-    private function leaveSession(EloquentCollection $employeeApplications): string
-    {
-        $sessions = $employeeApplications->pluck('half_day_session')->unique();
-
-        if ($employeeApplications->contains('is_half_day', false) || $sessions->count() > 1) {
-            return 'full_day';
-        }
-
-        return $sessions->first();
     }
 }

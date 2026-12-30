@@ -39,9 +39,11 @@
                     </td>
                     <td class="text-center">
                         <div class="dropdown d-inline-block float-right">
-                            <a style="width: 34px; height: 34px" href="{{ route('employees.show', $employee)  }}" class="btn btn-sm btn-outline-gray">
-                                <i class="fas fa-eye"></i>
-                            </a>
+                            @can('view', $employee)
+                                <a style="width: 34px; height: 34px" href="{{ route('employees.show', $employee)  }}" class="btn btn-sm btn-outline-gray">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            @endcan
                             @if(request()->routeIs('employees.trash'))
                                 @can('employees.delete')
                                     <form action="{{ route('employees.restore', $employee) }}" method="POST" class="d-inline" >

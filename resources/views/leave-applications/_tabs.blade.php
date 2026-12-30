@@ -19,26 +19,28 @@
             </a>
         </li>
     @endforeach
-    <li class="nav-item">
-        <a href="{{ request()->fullUrlWithQuery(['status' => null, 'pending_my_approval' => 1, 'mine' => null, 'page' => null]) }}"
-            @class(['nav-link', 'active' => $isPendingMyApproval])
-            @if($isPendingMyApproval)
-                aria-current="page"
-            @endif
-        >
-            {{ __('site.leave_applications.pending_my_approval') }}
-            <span class="text-muted">({{ $pendingMyApprovalCount }})</span>
-        </a>
-    </li>
-    <li class="nav-item">
-        <a href="{{ request()->fullUrlWithQuery(['status' => null, 'pending_my_approval' => null, 'mine' => 1, 'page' => null]) }}"
-            @class(['nav-link', 'active' => $isMine])
-            @if($isMine)
-                aria-current="page"
-            @endif
-        >
-            {{ __('site.leave_applications.mine') }}
-            <span class="text-muted">({{ $mineCount }})</span>
-        </a>
-    </li>
+    @can('leave_applications.approve')
+        <li class="nav-item">
+            <a href="{{ request()->fullUrlWithQuery(['status' => null, 'pending_my_approval' => 1, 'mine' => null, 'page' => null]) }}"
+                @class(['nav-link', 'active' => $isPendingMyApproval])
+                @if($isPendingMyApproval)
+                    aria-current="page"
+                @endif
+            >
+                {{ __('site.leave_applications.pending_my_approval') }}
+                <span class="text-muted">({{ $pendingMyApprovalCount }})</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{{ request()->fullUrlWithQuery(['status' => null, 'pending_my_approval' => null, 'mine' => 1, 'page' => null]) }}"
+                @class(['nav-link', 'active' => $isMine])
+                @if($isMine)
+                    aria-current="page"
+                @endif
+            >
+                {{ __('site.leave_applications.mine') }}
+                <span class="text-muted">({{ $mineCount }})</span>
+            </a>
+        </li>
+    @endcan
 </ul>

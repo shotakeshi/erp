@@ -1,113 +1,106 @@
-<div class="border-top pt-3 mt-3">
-    <p class="font-14 font-weight-semibold mb-2">{{ __('site.employees.personal_information') }}</p>
-    <div class="row">
-        <div class="col-md-6">
-            <ul class="list-unstyled mb-0">
-                <li class="d-flex mb-2">
-                    <i class="fas fa-user fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                    <span>
-                        <span class="text-muted">{{ __('site.employees.full_name') }}:</span>
-                        {{ $employee->full_name }}
-                    </span>
-                </li>
-                @can('viewSensitive', $employee)
-                    <li class="d-flex mb-2">
-                        <i class="fas fa-phone fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                        <span>
-                            <span class="text-muted">{{ __('site.employees.phone') }}:</span>
-                            {{ $employee->phone ?? '-' }}
-                        </span>
-                    </li>
-                @endcan
-            </ul>
+<div class="row">
+    <div class="col-lg-6 d-flex">
+        <div class="card w-100">
+            <div class="card-body">
+                <h4 class="header-title mt-0 mb-3">{{ __('site.employees.personal_information') }}</h4>
+                <div class="mb-3">
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-user',
+                        'label' => __('site.employees.full_name'),
+                        'value' => $employee->full_name,
+                    ])
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-envelope',
+                        'label' => __('site.employees.email'),
+                        'value' => $employee->email,
+                        'url' => $employee->email ? 'mailto:'.$employee->email : null,
+                    ])
+                    @can('viewSensitive', $employee)
+                        @include('employees._profile-field', [
+                            'icon' => 'fas fa-phone',
+                            'label' => __('site.employees.phone'),
+                            'value' => $employee->phone,
+                        ])
+                        @include('employees._profile-field', [
+                            'icon' => 'fas fa-birthday-cake',
+                            'label' => __('site.employees.dob'),
+                            'value' => $employee->dob?->format('d/m/Y'),
+                        ])
+                    @endcan
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-venus-mars',
+                        'label' => __('site.employees.employee_gender'),
+                        'value' => $employee->gender?->label(),
+                    ])
+                </div>
+            </div>
         </div>
-        <div class="col-md-6">
-            <ul class="list-unstyled mb-0">
-                @can('viewSensitive', $employee)
-                    <li class="d-flex mb-2">
-                        <i class="fas fa-birthday-cake fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                        <span>
-                            <span class="text-muted">{{ __('site.employees.dob') }}:</span>
-                            {{ $employee->dob?->format('d/m/Y') ?? '-' }}
-                        </span>
-                    </li>
-                @endcan
-                <li class="d-flex">
-                    <i class="fas fa-venus-mars fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                    <span>
-                        <span class="text-muted">{{ __('site.employees.employee_gender') }}:</span>
-                        {{ $employee->gender?->label() ?? '-' }}
-                    </span>
-                </li>
-            </ul>
+    </div>
+
+    <div class="col-lg-6 d-flex">
+        <div class="card w-100">
+            <div class="card-body">
+                <h4 class="header-title mt-0 mb-3">{{ __('site.employees.employment_details') }}</h4>
+                <div class="mb-n3">
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-briefcase',
+                        'label' => __('site.employees.position'),
+                        'value' => $employee->position?->name,
+                    ])
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-building',
+                        'label' => __('site.employees.department'),
+                        'value' => $employee->department?->name,
+                    ])
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-user-tie',
+                        'label' => __('site.employees.reporting_manager'),
+                        'value' => $employee->reportingManager?->full_name,
+                        'url' => $employee->reportingManager ? route('employees.show', $employee->reportingManager) : null,
+                    ])
+                    @include('employees._profile-field', [
+                        'icon' => 'far fa-calendar-alt',
+                        'label' => __('site.employees.date_of_joining'),
+                        'value' => $employee->date_of_joining?->format('d/m/Y'),
+                    ])
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-file-contract',
+                        'label' => __('site.employees.contract_type'),
+                        'value' => $employee->contract_type?->label(),
+                    ])
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
 @can('viewSensitive', $employee)
-    <div class="border-top pt-3 mt-3">
-        <p class="font-14 font-weight-semibold mb-2">{{ __('site.employees.address') }}</p>
-        <ul class="list-unstyled mb-0">
-            <li class="d-flex mb-2">
-                <i class="fas fa-map-marker-alt fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                <span class="text-break">
-                    <span class="text-muted">{{ __('site.employees.address') }}:</span>
-                    {{ $employee->address ?? '-' }}
-                </span>
-            </li>
-            <li class="d-flex mb-2">
-                <i class="fas fa-map fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                <span>
-                    <span class="text-muted">{{ __('site.employees.city') }}:</span>
-                    {{ $province['name_with_type'] ?? '-' }}
-                </span>
-            </li>
-            <li class="d-flex">
-                <i class="fas fa-map-pin fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                <span>
-                    <span class="text-muted">{{ __('site.employees.state') }}:</span>
-                    {{ $ward['name_with_type'] ?? '-' }}
-                </span>
-            </li>
-        </ul>
+    <div class="card">
+        <div class="card-body">
+            <h4 class="header-title mt-0 mb-3">{{ __('site.employees.address') }}</h4>
+            <div class="row mb-n3">
+                <div class="col-lg-6">
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-map-marker-alt',
+                        'label' => __('site.employees.address'),
+                        'value' => $employee->address,
+                    ])
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-map-pin',
+                        'label' => __('site.employees.state'),
+                        'value' => $ward['name_with_type'] ?? null,
+                    ])
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    @include('employees._profile-field', [
+                        'icon' => 'fas fa-map',
+                        'label' => __('site.employees.city'),
+                        'value' => $province['name_with_type'] ?? null,
+                    ])
+                </div>
+            </div>
+        </div>
     </div>
 @endcan
-
-<div class="border-top pt-3 mt-3">
-    <p class="font-14 font-weight-semibold mb-2">{{ __('site.employees.employment_details') }}</p>
-    <div class="row">
-        <div class="col-md-6">
-            <ul class="list-unstyled mb-0">
-                <li class="d-flex mb-2">
-                    <i class="fas fa-user-tie fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                    <span>
-                        <span class="text-muted">{{ __('site.employees.reporting_manager') }}:</span>
-                        @if ($employee->reportingManager)
-                            <a href="{{ route('employees.show', $employee->reportingManager) }}">{{ $employee->reportingManager->full_name }}</a>
-                        @else
-                            -
-                        @endif
-                    </span>
-                </li>
-                <li class="d-flex mb-2">
-                    <i class="far fa-calendar-alt fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                    <span>
-                        <span class="text-muted">{{ __('site.employees.date_of_joining') }}:</span>
-                        {{ $employee->date_of_joining?->format('d/m/Y') ?? '-' }}
-                    </span>
-                </li>
-            </ul>
-        </div>
-        <div class="col-md-6">
-            <ul class="list-unstyled mb-0">
-                <li class="d-flex">
-                    <i class="fas fa-file-contract fa-fw text-muted mt-1 mr-2" aria-hidden="true"></i>
-                    <span>
-                        <span class="text-muted">{{ __('site.employees.contract_type') }}:</span>
-                        {{ $employee->contract_type?->label() ?? '-' }}
-                    </span>
-                </li>
-            </ul>
-        </div>
-    </div>
-</div>

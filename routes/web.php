@@ -148,9 +148,9 @@ Route::middleware('auth')->group(function () {
         ->middlewareFor('destroy', 'permission:leave_policies.delete');
 
     Route::resource('leave-applications', LeaveApplicationController::class)
-        ->only(['index', 'store', 'show'])
+        ->only(['index', 'create', 'store', 'show'])
         ->middlewareFor('index', 'can:viewAny,'.LeaveApplication::class)
-        ->middlewareFor('store', 'can:create,'.LeaveApplication::class)
+        ->middlewareFor(['create', 'store'], 'can:create,'.LeaveApplication::class)
         ->middlewareFor('show', 'can:view,leave_application');
 
     Route::patch('leave-applications/{leaveApplication}/approve', [LeaveApplicationController::class, 'approve'])

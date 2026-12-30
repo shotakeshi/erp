@@ -13,11 +13,13 @@ class DashboardController extends Controller
 
     public function index(): View
     {
-        $today = today();
+        $today = today()->toDateString();
+        $leaveWeek = $this->dashboardQuery->leaveInWeekOf(today());
+
         return view('dashboard.index', [
-            'today' => $today,
             'employeeOverview' => $this->dashboardQuery->employeeOverview(),
-            'leaveToday' => $this->dashboardQuery->leaveOn($today),
+            'leaveWeek' => $leaveWeek,
+            'activeDate' => $leaveWeek->has($today) ? $today : $leaveWeek->keys()->last(),
         ]);
     }
 }

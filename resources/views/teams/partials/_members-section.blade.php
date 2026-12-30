@@ -24,7 +24,7 @@
                         <tr>
                             <th>{{ __('site.teams.employee') }}</th>
                             <th>{{ __('site.teams.member_detail') }}</th>
-                            <th>{{ __('site.teams.role') }}</th>
+                            <th style="min-width: 140px">{{ __('site.teams.role') }}</th>
                             <th>{{ __('site.teams.actions') }}</th>
                         </tr>
                     </thead>
@@ -78,7 +78,7 @@
                         <tr>
                             <th>{{ __('site.teams.employee') }}</th>
                             <th>{{ __('site.teams.member_detail') }}</th>
-                            <th>{{ __('site.teams.role') }}</th>
+                            <th style="min-width: 140px">{{ __('site.teams.role') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,7 +90,7 @@
                             <tr>
                                 <td>
                                     <div class="media align-items-center">
-                                        <span class="avatar-box thumb-sm mr-2">
+                                        <span class="avatar-box thumb-sm flex-shrink-0 mr-2">
                                             @if ($employee?->avatar)
                                                 <img src="{{ image_url($employee->avatar) }}" class="thumb-sm rounded-circle" alt="">
                                             @else

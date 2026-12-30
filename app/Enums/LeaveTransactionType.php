@@ -11,13 +11,23 @@ enum LeaveTransactionType: string
     case ADJUSTMENT = 'adjustment';
     case REVERSAL = 'reversal';
     case SENIORITY = 'seniority';
+    case CARRY_FORWARD = 'carry_forward';
+    case EXPIRE = 'expire';
 
     /**
      * Types that count toward the days granted to a balance.
      */
     public static function grantedTypes(): array
     {
-        return [self::GRANT, self::BONUS, self::ACCRUAL, self::SENIORITY, self::ADJUSTMENT];
+        return [
+            self::GRANT,
+            self::BONUS,
+            self::ACCRUAL,
+            self::SENIORITY,
+            self::ADJUSTMENT,
+            self::CARRY_FORWARD,
+            self::EXPIRE,
+        ];
     }
 
     /**
@@ -56,6 +66,8 @@ enum LeaveTransactionType: string
             self::ADJUSTMENT => 'badge badge-soft-warning',
             self::REVERSAL => 'badge badge-soft-dark',
             self::SENIORITY => 'badge badge-soft-secondary',
+            self::CARRY_FORWARD => 'badge badge-soft-info',
+            self::EXPIRE => 'badge badge-soft-dark',
         };
     }
 

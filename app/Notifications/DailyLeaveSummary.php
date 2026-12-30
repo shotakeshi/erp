@@ -2,14 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Models\LeaveApplication;
 use App\Notifications\Channels\ChatWorkChannel;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Collection as SupportCollection;
-use Illuminate\Support\Str;
 
 class DailyLeaveSummary extends Notification implements ShouldQueue
 {
@@ -67,7 +66,7 @@ class DailyLeaveSummary extends Notification implements ShouldQueue
         return ChatWorkChannel::mentions($this->recipients)
             .'[info]'.$title.$teams
             .'[hr]📊 '.__('site.leave_applications.chatwork.daily_summary_total', [
-                'count' => $this->applications->unique('employee_id')->count()
+                'count' => $this->applications->unique('employee_id')->count(),
             ])
             .'[/info]';
     }
@@ -80,7 +79,7 @@ class DailyLeaveSummary extends Notification implements ShouldQueue
                 'name' => ChatWorkChannel::escape(
                     $employeeApplications->first()->employee->full_name
                 ),
-                'session' => $this->leaveSession($employeeApplications),
+                'session' => LeaveApplication::sessionOf($employeeApplications),
             ])
             ->sortBy('name');
 
@@ -94,19 +93,5 @@ class DailyLeaveSummary extends Notification implements ShouldQueue
                     .' '.__('site.leave_applications.'.$employee['session'])
             )->implode("\n")
             .'[/info]';
-    }
-
-    /**
-     * Full day when any application covers the whole day or both half days are taken, otherwise the half-day session.
-     */
-    private function leaveSession(SupportCollection $employeeApplications): string
-    {
-        $sessions = $employeeApplications->pluck('half_day_session')->unique();
-
-        if ($employeeApplications->contains('is_half_day', false) || $sessions->count() > 1) {
-            return 'full_day';
-        }
-
-        return $sessions->first();
     }
 }

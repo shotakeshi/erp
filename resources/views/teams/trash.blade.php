@@ -28,7 +28,7 @@
                                     placeholder="{{ __('site.teams.search_placeholder') }}"
                                 />
                             </div>
-                            <div class="col-lg-8">
+                            <div class="col-lg-8 mt-3 mt-lg-0">
                                 <button type="submit" class="btn btn-outline-gray mr-3">
                                     {{ __('common.button.search') }}
                                 </button>

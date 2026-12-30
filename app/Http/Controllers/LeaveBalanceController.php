@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Enums\LeaveTransactionType;
 use App\Http\Requests\LeaveBalanceRequest;
 use App\Models\Employee;
-use App\Models\LeaveType;
 use App\Queries\LeaveBalanceQuery;
 use App\Services\LeaveService;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -23,9 +21,9 @@ class LeaveBalanceController extends Controller
     public function index(Request $request): View
     {
         $leaveTypes = $this->leaveBalanceQuery->leaveTypeOptions();
-        $leaveType = $this->selectedLeaveType($leaveTypes, $request->query('leave_type_id'));
+        $leaveType = $leaveTypes->firstWhere('id', $request->integer('leave_type_id')) ?? $leaveTypes->first();
         $years = $this->leaveBalanceQuery->yearOptions();
-        $year = $this->selectedYear($years, $request->query('year'));
+        $year = $years[$request->integer('year')] ?? now()->year;
         $employees = $leaveType ? $this->leaveBalanceQuery->paginate($leaveType, $year, $request->only('search')) : null;
 
         return view('leave-balances.index', [
@@ -64,7 +62,7 @@ class LeaveBalanceController extends Controller
     {
         $leaveTypes = $this->leaveBalanceQuery->leaveTypeOptions();
         $years = $this->leaveBalanceQuery->yearOptions();
-        $year = $this->selectedYear($years, $request->query('year'));
+        $year = $years[$request->integer('year')] ?? now()->year;
 
         return view('leave-balances.show', [
             'employee' => $employee,
@@ -76,21 +74,5 @@ class LeaveBalanceController extends Controller
             'transactionTypes' => LeaveTransactionType::manualOptions(),
             'isEditing' => $isEditing,
         ]);
-    }
-
-    /**
-     * Use the requested leave type when it is available, otherwise the first option, with active types listed first.
-     */
-    private function selectedLeaveType(EloquentCollection $leaveTypes, $leaveTypeId): ?LeaveType
-    {
-        return $leaveTypes->firstWhere('id', (int) $leaveTypeId) ?? $leaveTypes->first();
-    }
-
-    /**
-     * Use the requested year when it is available, otherwise the current one.
-     */
-    private function selectedYear(array $years, $year): int
-    {
-        return $years[(int) $year] ?? now()->year;
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Enums\LeaveApplicationStatus;
-use App\Enums\UserStatus;
 use App\Models\LeaveApplication;
 use App\Models\User;
 

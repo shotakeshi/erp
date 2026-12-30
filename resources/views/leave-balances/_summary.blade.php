@@ -1,5 +1,6 @@
 @php
-    $remaining = (float) $summary->remaining_days;
+    $currentYearDays = (float) $summary->remaining_days;
+    $carryForwardDays = (float) $summary->carry_forward_days;
 @endphp
 
 <p class="mb-1 font-weight-semibold">
@@ -12,9 +13,17 @@
     @endif
 </p>
 <p class="mb-0 text-muted text-nowrap">
-    <span class="font-weight-bold text-primary">{{ $remaining }}</span>
+    <span class="font-weight-bold text-primary">{{ $currentYearDays + $carryForwardDays }}</span>
     {{ __('site.leave_balances.remaining_of_total', ['total' => (float) $summary->granted_days]) }}
 </p>
 <p class="mb-0 text-muted text-nowrap">
     {{ __('site.leave_balances.used') }} {{ abs((float) $summary->used_days) }}
 </p>
+@if($carryForwardDays > 0)
+    <p class="mb-0 font-12 text-muted">
+        {{ __('site.leave_balances.carry_forward_remaining', ['days' => $carryForwardDays]) }}
+    </p>
+    <p class="mb-0 font-12 text-muted">
+        {{ __('site.leave_balances.current_year_remaining', ['days' => $currentYearDays]) }}
+    </p>
+@endif

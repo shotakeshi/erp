@@ -31,23 +31,58 @@ class PermissionSeeder extends Seeder
      * Initial permissions of the core roles other than Admin, which gets every permission.
      */
     public const CORE_ROLE_PERMISSIONS = [
+        'HR Manager' => [
+            'employees.view',
+            'employees.profile.view',
+            'employees.sensitive.view',
+            'employees.create',
+            'employees.edit',
+            'departments.view',
+            'departments.create',
+            'departments.edit',
+            'positions.view',
+            'positions.create',
+            'positions.edit',
+            'teams.view',
+            'teams.create',
+            'teams.edit',
+            'teams.delete',
+            'teams.members.manage',
+            'leave_types.view',
+            'leave_policies.view',
+            'leave_applications.view',
+            'leave_applications.create',
+            'leave_applications.approve',
+            'leave_applications.reject',
+            'leave_applications.cancel',
+            'leave_applications.view_subordinates',
+            'leave_applications.view_all',
+            'leave_balances.view',
+            'leave_balances.edit',
+            'activity_logs.view',
+        ],
         'Manager' => [
             'employees.view',
             'employees.profile.view',
             'departments.view',
             'positions.view',
             'teams.view',
+            'teams.create',
+            'teams.edit',
+            'teams.delete',
             'teams.members.manage',
-            'projects.view',
             'leave_applications.view',
             'leave_applications.create',
             'leave_applications.approve',
             'leave_applications.reject',
             'leave_applications.cancel',
             'leave_applications.view_all',
-            'leave_balances.view',
         ],
         'Leader' => [
+            'employees.view',
+            'teams.view',
+            'teams.create',
+            'teams.edit',
             'employees.profile.view',
             'leave_applications.view',
             'leave_applications.create',
@@ -57,7 +92,7 @@ class PermissionSeeder extends Seeder
             'leave_applications.view_subordinates',
         ],
         'Employee' => [
-            'employees.profile.view',
+            'employees.view',
             'leave_applications.view',
             'leave_applications.create',
             'leave_applications.cancel',
@@ -82,6 +117,8 @@ class PermissionSeeder extends Seeder
             }
         }
 
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         foreach (CoreRole::cases() as $coreRole) {
             $role = Role::firstOrCreate(['name' => $coreRole->value, 'guard_name' => 'web']);
             $initialPermissions = $this->initialPermissions($coreRole, $allPermissions);
@@ -102,10 +139,6 @@ class PermissionSeeder extends Seeder
     {
         return match ($coreRole) {
             CoreRole::ADMIN => $allPermissions,
-            CoreRole::HR_MANAGER => array_values(array_filter(
-                $allPermissions,
-                fn (string $permission): bool => ! str_starts_with($permission, 'roles.'),
-            )),
             default => self::CORE_ROLE_PERMISSIONS[$coreRole->value],
         };
     }

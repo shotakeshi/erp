@@ -1,17 +1,6 @@
 @push('title', $isEditing ? __('site.leave_balances.adjust') : __('site.leave_balances.history'))
 @extends('layouts.master')
 
-@php
-    $avatarColors = [
-        'bg-soft-primary',
-        'bg-soft-pink',
-        'bg-soft-warning',
-        'bg-soft-success',
-        'bg-soft-info',
-        'bg-soft-purple',
-    ];
-@endphp
-
 @section('content')
     <x-page-title
         :title="$isEditing ? __('site.leave_balances.adjust') : __('site.leave_balances.history')"
@@ -32,7 +21,7 @@
                             alt="{{ $employee->full_name }}"
                         >
                         <div class="media-body align-self-center ml-3">
-                            <h4 class="mt-0 mb-1 font-16 font-weight-semibold text-primary">{{ $employee->full_name }}</h4>
+                            <h4 class="header-title mt-0 mb-1 text-primary">{{ $employee->full_name }}</h4>
                             <p class="mb-1">
                                 <i class="fas fa-id-badge fa-fw text-muted mr-1" aria-hidden="true"></i>
                                 {{ $employee->employee_id }}
@@ -133,31 +122,10 @@
     <div class="row">
         <div class="col-lg-4">
             <div class="row">
-                @forelse($summaries as $summary)
-                    <div class="col-sm-6 col-lg-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <span class="avatar-box thumb-lg d-inline-block mb-3">
-                                    <span class="avatar-title rounded-circle font-18 {{ $avatarColors[$loop->index % count($avatarColors)] }}">
-                                        {{ $summary->code }}
-                                    </span>
-                                </span>
-                                @include('leave-balances._summary', [
-                                    'summary' => $summary,
-                                    'leaveType' => $summary,
-                                ])
-                            </div>
-                        </div>
-                    </div>
-                @empty
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body text-center text-muted">
-                                {{ __('site.leave_balances.no_leave_types') }}
-                            </div>
-                        </div>
-                    </div>
-                @endforelse
+                @include('leave-balances._cards', [
+                    'summaries' => $summaries,
+                    'columnClass' => 'col-sm-6 col-lg-12',
+                ])
             </div>
         </div>
 

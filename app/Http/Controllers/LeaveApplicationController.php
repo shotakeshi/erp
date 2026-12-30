@@ -40,23 +40,44 @@ class LeaveApplicationController extends Controller
      */
     public function index(Request $request): View
     {
-
-        $leaveTypes = LeaveType::query()->get();
         $user = $request->user();
-        $employees = $this->formOptionService->employeeOptions();
+
         return view('leave-applications.index', [
             'leaveApplications' => $this->leaveApplicationQuery->paginate($request->only(self::FILTER_KEYS), $user),
             'statusCounts' => $this->leaveApplicationQuery->statusCounts($user),
             'pendingMyApprovalCount' => $this->leaveApplicationQuery->awaitingApprovalCount($user),
             'mineCount' => $this->leaveApplicationQuery->submittedCount($user),
-            'employees' => $employees,
-            'applicants' => $user->canApplyLeaveForOthers()
-                ? $employees
-                : $employees->where('id', $user->employee?->getKey())->values(),
+            'employees' => $this->formOptionService->employeeOptions(),
             'teams' => $this->formOptionService->teamOptions(),
-            'teamOptionsByEmployee' => $this->formOptionService->TeamOptionsByEmployee(),
-            'leaveTypes' => $leaveTypes->where('is_active', true),
-            'filterLeaveTypes' => $leaveTypes,
+            'filterLeaveTypes' => LeaveType::query()->get(),
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $user = $request->user();
+        $ownEmployeeId = $user->employee?->getKey();
+        $applicants = $this->formOptionService->employeeOptions();
+        $year = now()->year;
+
+        if (!$user->canApplyLeaveForOthers()) {
+            $applicants = $applicants->where('id', $ownEmployeeId)->values();
+        }
+
+        $selectedEmployee = $applicants->firstWhere('id', $request->old('employee_id', $request->query('employee_id')))
+            ?? $applicants->firstWhere('id', $ownEmployeeId)
+            ?? $applicants->first();
+
+        return view('leave-applications.create', [
+            'applicants' => $applicants,
+            'selectedEmployee' => $selectedEmployee,
+            'teams' => $this->formOptionService->teamOptions(),
+            'teamOptionsByEmployee' => $this->formOptionService->teamOptionsByEmployee(),
+            'leaveTypes' => LeaveType::active()->get(),
+            'year' => $year,
+            'balanceSummaries' => $selectedEmployee
+                ? $this->leaveBalanceQuery->summariesFor($selectedEmployee, $year)->where('is_active', true)
+                : collect(),
         ]);
     }
 

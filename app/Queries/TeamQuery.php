@@ -54,7 +54,7 @@ class TeamQuery
      *
      * @return array<int, array<int, int>>
      */
-    public function TeamOptionsByEmployee(): array
+    public function teamOptionsByEmployee(): array
     {
         return TeamAssignment::query()
             ->currentAssignment()
@@ -117,7 +117,7 @@ class TeamQuery
     private function withCurrentAssignmentCounts(Builder $query): void
     {
         $query->withCount([
-            'assignments as current_members_count' => static fn(Builder $query) => $query->currentAssignment(),
+            'assignments as current_members_count' => static fn (Builder $query) => $query->currentAssignment(),
         ]);
     }
 

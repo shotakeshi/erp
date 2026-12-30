@@ -29,7 +29,7 @@
             <li class="dropdown">
                 <a class="nav-link dropdown-toggle waves-effect waves-light nav-user" data-toggle="dropdown" href="#" role="button"
                    aria-haspopup="false" aria-expanded="false">
-                    <img src="{{ image_url(Auth::user()->employee?->avatar) }}" alt="{{ Auth::user()->email }}" class="rounded-circle thumb-md">
+                    <img src="{{ image_url(Auth::user()->employee?->avatar, 'images/logo-thk.jpg') }}" alt="{{ Auth::user()->email }}" class="rounded-circle thumb-md">
                     <span class="ml-1 nav-user-name hidden-sm">{{ Auth::user()->name }}<i class="mdi mdi-chevron-down"></i> </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right">

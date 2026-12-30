@@ -13,7 +13,15 @@ Schedule::command('leave:accrue-monthly')
     ->withoutOverlapping();
 
 Schedule::command('leave:grant-seniority')
-    ->yearlyOn(1, 1, '00:10')
+    ->dailyAt('00:10')
+    ->withoutOverlapping();
+
+Schedule::command('leave:carry-forward')
+    ->yearlyOn(1, 1, '00:15')
+    ->withoutOverlapping();
+
+Schedule::command('leave:expire-carry-forward')
+    ->dailyAt('00:20')
     ->withoutOverlapping();
 
 Schedule::command('leave:notify-daily-summary')

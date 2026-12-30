@@ -1,3 +1,4 @@
+@use('App\Enums\LeaveApplicationStatus')
 @push('title', __('site.leave_applications.detail'))
 @extends('layouts.master')
 
@@ -6,11 +7,11 @@
     $startDate = $leaveApplication->start_date;
     $endDate = $leaveApplication->end_date;
     $days = (float) $leaveApplication->days;
-    $isPending = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::PENDING;
-    $isApproved = $leaveApplication->status === \App\Enums\LeaveApplicationStatus::APPROVED;
-    $canApprove = $isPending && auth()->user()->can('approve', $leaveApplication);
-    $canReject = $isPending && auth()->user()->can('reject', $leaveApplication);
-    $canCancel = ($isPending || $isApproved) && auth()->user()->can('cancel', $leaveApplication);
+    $isPending = $leaveApplication->status === LeaveApplicationStatus::PENDING;
+    $isApproved = $leaveApplication->status === LeaveApplicationStatus::APPROVED;
+    $canApprove = auth()->user()->can('approve', $leaveApplication);
+    $canReject = auth()->user()->can('reject', $leaveApplication);
+    $canCancel = auth()->user()->can('cancel', $leaveApplication);
 @endphp
 
 @section('content')
@@ -34,7 +35,7 @@
                             alt="{{ $employee->full_name }}"
                         >
                         <div class="media-body align-self-center ml-3">
-                            <h4 class="mt-0 mb-1 font-16 font-weight-semibold text-primary">{{ $employee->full_name }}</h4>
+                            <h4 class="header-title mt-0 mb-1 text-primary">{{ $employee->full_name }}</h4>
                             <p class="mb-1">
                                 <i class="fas fa-id-badge fa-fw text-muted mr-1" aria-hidden="true"></i>
                                 {{ $employee->employee_id }}

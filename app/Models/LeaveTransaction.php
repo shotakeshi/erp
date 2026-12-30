@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LeaveSourceType;
 use App\Enums\LeaveTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ class LeaveTransaction extends Model
         'application_id',
         'reversal_of_id',
         'transaction_type',
+        'source_type',
         'days',
         'period',
         'note',
@@ -24,6 +26,7 @@ class LeaveTransaction extends Model
     protected $casts = [
         'year' => 'integer',
         'transaction_type' => LeaveTransactionType::class,
+        'source_type' => LeaveSourceType::class,
         'days' => 'decimal:2',
     ];
 

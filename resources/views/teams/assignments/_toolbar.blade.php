@@ -26,19 +26,19 @@
                     <input type="hidden" name="tab" value="{{ $membersTab }}">
                     <input type="hidden" name="mode" value="{{ $mode }}">
                     <div class="row">
-                        <div class="col-lg-8">
+                        <div class="col-lg">
                             <x-form.input
                                 name="search"
                                 placeholder="{{ __('site.teams.member_search_placeholder') }}"
                                 :value="request('search')"
                             />
                         </div>
-                        <div class="col-lg-2 mt-2 mt-lg-0">
+                        <div class="col-6 col-lg-auto mt-2 mt-lg-0">
                             <button type="submit" class="btn btn-outline-gray w-100">
                                 {{ __('common.button.search') }}
                             </button>
                         </div>
-                        <div class="col-lg-2 mt-2 mt-lg-0">
+                        <div class="col-6 col-lg-auto mt-2 mt-lg-0">
                             <a href="{{ $resetUrl }}" class="btn btn-outline-danger w-100">
                                 {{ __('common.button.reset') }}
                             </a>
